@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بادل سوشل</title>
+<meta name="theme-color" content="#123f8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="بادل سوشل">
+<style>
+@font-face{font-family:"Thmanyah Sans";src:url("thmanyah-sans-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("thmanyah-sans-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--court:#123f8c;--court2:light-dark(#e8eefb,#16233f);--ball:#d9f23a;--bg:light-dark(#f6f8fc,#0b1222);--card:light-dark(#fff,#121c33);--ink:light-dark(#0d1730,#e9eefb);--mute:light-dark(#5b6782,#9aa6c2);--line:light-dark(#dfe5f1,#24314f);--red:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Thmanyah Sans",system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--court2);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button.pri{background:var(--ball);color:#0d1730}
+button:disabled{opacity:.45;cursor:default}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.mute{color:var(--mute);font-size:14px}
+h2{font-size:20px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--court);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 0;background-image:linear-gradient(90deg,transparent 49.6%,rgba(255,255,255,.22) 49.6%,rgba(255,255,255,.22) 50.4%,transparent 50.4%)}
+header h1{font-size:34px;line-height:1.05;margin:0}
+header h1 b{color:var(--ball)}
+header p{margin:6px 0 14px;opacity:.85;font-size:15px}
+nav{display:flex;gap:4px}
+nav button{background:transparent;color:#fff;border-radius:12px 12px 0 0;opacity:.75;flex:1}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+#note{display:none;background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+</style>
+<header><div class="wrap">
+<h1>بادل <b>سوشل</b></h1>
+<p id="sub">جدول جولات، نتائج، وترتيب — كله في مكان واحد</p>
+<nav role="tablist">
+<button role="tab" data-t="play" aria-selected="true">الجولات</button>
+<button role="tab" data-t="board" aria-selected="false">الترتيب</button>
+<button role="tab" data-t="players" aria-selected="false">اللاعبون</button>
+<button role="tab" data-t="hist" aria-selected="false">السجل</button>
+</nav></div></header>
+<main class="wrap">
+<div id="note"></div>
+<style>
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chip{height:52px;border-radius:12px;padding:0 6px;border:1px solid var(--line);background:var(--card);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.add{border:2px dashed var(--court);background:transparent;color:var(--court);font-weight:700}
+:root[data-theme=dark] .chip.add{color:var(--ball);border-color:var(--ball)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.add{color:var(--ball);border-color:var(--ball)}}
+.addform{display:flex;gap:4px;height:52px}.addform input{flex:1;min-height:52px;padding:0 8px}.addform button{min-height:52px;padding:0 10px}
+.chip[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff;font-weight:700}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.set label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;padding:0}.step span{min-width:2.5em;text-align:center;font-weight:700;font-size:18px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
+.fact{background:var(--court2);border-radius:12px;padding:10px}.fact b{display:block;font-size:22px;line-height:1.2}
+.warn{color:var(--red);font-weight:700}
+.round{border:1px solid var(--line);border-radius:16px;background:var(--card);margin:12px 0;overflow:hidden}
+.round>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-weight:700;min-height:48px}
+.round>summary::-webkit-details-marker{display:none}
+.round.cur{border:2px solid var(--court)}
+.round .st{font-size:13px;font-weight:400;color:var(--mute)}
+.round.ok .st{color:#1a7f37}
+.match{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.match .ct{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.team{font-weight:700}
+.match input{text-align:center;padding:0 4px;font-weight:700;font-size:18px}
+.vs{grid-column:1/-1;font-size:12px;color:var(--mute);margin:-4px 0}
+.rest{padding:8px 16px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.ract{padding:10px 16px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:var(--court2);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--court)}
+</style>
+<section id="play"></section>
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 6px;text-align:start;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:400}
+td.n{font-weight:700;font-size:18px}
+tr.top td:first-child{color:var(--court);font-weight:700}
+.tips{margin:0;padding-inline-start:20px}.tips li{margin:6px 0}
+#ai{white-space:pre-wrap;margin-top:10px}
+</style>
+<section id="board" hidden></section>
+<section id="players" hidden></section>
+<section id="hist" hidden></section>
+<p class="mute" style="margin:24px 0 32px">النقاط: كل لاعب ياخذ نقاط فريقه في كل مباراة. إذا اختلف عدد المباريات بين اللاعبين، الترتيب يكون بمعدل النقاط لكل مباراة.</p>
+</main>
+<script src="sched.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+let db=null,mode='wait';
+let roster=[];             // [{id,name}]
+let sessions=[];           // newest first
+let tab='play';
+let present=null;          // Set of ids picked for setup
+let cfg={courts:null,points:12,booking:60,rounds:null};
+let drafts={};             // "r_m" -> [a,b] unsaved
+let pendingRender=false;
+let addOpen=false;
+
+/* ---------- storage ---------- */
+const LS='padel-social-v1';
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');roster=d.roster||[];sessions=d.sessions||[]}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({roster,sessions}))}catch(e){}}
+async function saveRoster(){if(db){await db.doc('app/roster').set({players:roster})}else{lsSave();render()}}
+async function saveSession(s){
+  const i=sessions.findIndex(x=>x.id===s.id);if(i<0)sessions.unshift(s);else sessions[i]=s;
+  if(db){await db.doc('sessions/'+s.id).set(s)}else lsSave();
+  render();
+}
+async function delSession(id){sessions=sessions.filter(s=>s.id!==id);if(db)await db.doc('sessions/'+id).delete();else lsSave();render()}
+function note(t){const n=$('#note');n.textContent=t;n.style.display=t?'block':'none'}
+function safeRender(){const a=document.activeElement;if(a&&a.tagName==='INPUT'&&$('main').contains(a)){pendingRender=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){pendingRender=false;render()}},50));
+
+/* ---------- helpers ---------- */
+const active=()=>sessions.find(s=>!s.done);
+const nm=(s,id)=>(s&&s.names&&s.names[id])||(roster.find(p=>p.id===id)||{}).name||'؟';
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function defaultRounds(n,c){if(n%4===0&&c===n/4)return n-1;const r0=n/gcd(n,4*c);let r=r0;while(r<5)r+=r0;return r}
+function estMin(points,rounds){return Math.round(5+rounds*(points*35/60+1))}
+function plays(n,c,R){const tot=R*4*c,lo=Math.floor(tot/n);return{lo,hi:Math.ceil(tot/n),eq:tot%n===0}}
+
+function standings(s,onlyRounds){
+  const st={};s.players.forEach(id=>st[id]={id,pts:0,mp:0,w:0,d:0,l:0,diff:0});
+  s.schedule.forEach((r,ri)=>{if(onlyRounds!=null&&ri>=onlyRounds)return;r.m.forEach((m,mi)=>{const sc=s.scores[ri+'_'+mi];if(!sc)return;
+    [[0,1],[1,0]].forEach(([a,b])=>m[a].forEach(id=>{const o=st[id];if(!o)return;o.pts+=sc[a];o.mp++;o.diff+=sc[a]-sc[b];if(sc[a]>sc[b])o.w++;else if(sc[a]<sc[b])o.l++;else o.d++}))})});
+  const arr=Object.values(st);const eq=new Set(arr.map(o=>o.mp)).size<=1;
+  arr.forEach(o=>o.avg=o.mp?o.pts/o.mp:0);
+  arr.sort((a,b)=>eq?(b.pts-a.pts||b.diff-a.diff||b.w-a.w):(b.avg-a.avg||b.diff/(b.mp||1)-a.diff/(a.mp||1)));
+  return{arr,eq};
+}
+const roundDone=(s,ri)=>s.schedule[ri].m.every((m,mi)=>s.scores[ri+'_'+mi]);
+const doneCount=s=>s.schedule.filter((r,ri)=>roundDone(s,ri)).length;
+
+/* ---------- tips (local rules) ---------- */
+function tips(s){
+  const t=[],R=s.schedule.length,dc=doneCount(s);
+  if(s.startedAt&&dc<R){
+    const el=(Date.now()-s.startedAt)/60000,per=(s.booking-5)/R,exp=5+dc*per,left=s.booking-el,need=(R-dc)*(s.points*35/60+1);
+    if(dc>0&&el>exp+4)t.push(`متأخرين حوالي ${Math.round(el-exp)} دقيقة عن الجدول. ${need>left?`الجولات الباقية تحتاج ~${Math.round(need)} دقيقة ويبقى ~${Math.max(0,Math.round(left))}: نزّلوا المباراة إلى ${Math.max(4,s.points-4)} نقاط.`:'لسه تلحقون، بس سرّعوا التبديل.'}`);
+    else if(dc>0)t.push('ماشين على الوقت.');
+  }
+  const scs=Object.values(s.scores);
+  const blow=scs.filter(x=>Math.abs(x[0]-x[1])>=Math.max(6,s.points*.5)).length;
+  if(scs.length>=6&&blow/scs.length>=.4)t.push('نتايج كثيرة فارقها كبير: المستويات متفاوتة. الجلسة الجاية جرّبوا تثبيت توازن الفرق (قوي + أضعف) بدل التوزيع العشوائي.');
+  const {arr}=standings(s);
+  if(dc>=2&&arr.length>1){const g=arr[0].avg-arr[1].avg;if(arr[0].mp&&g>s.points*.15)t.push(`${nm(s,arr[0].id)} متقدم بفارق واضح في المعدل.`)}
+  const pl=plays(s.players.length,s.courts,R);
+  if(!pl.eq)t.push('عدد المباريات مو متساوي بين اللاعبين في هذي الجلسة، فالترتيب بالمعدل.');
+  return t;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  ['play','board','players','hist'].forEach(id=>$('#'+id).hidden=id!==tab);
+  if(mode==='wait'){$('#'+tab).innerHTML='<div class="card mute">جاري التحميل…</div>';return}
+  ({play:rPlay,board:rBoard,players:rPlayers,hist:rHist})[tab]();
+}
+
+function rSetup(){
+  if(!present)present=new Set(roster.map(p=>p.id));
+  [...present].forEach(id=>{if(!roster.find(p=>p.id===id))present.delete(id)});
+  const n=present.size,maxC=Math.max(1,Math.floor(n/4));
+  let c=cfg.courts?Math.min(cfg.courts,maxC):maxC;
+  const R=cfg.rounds||defaultRounds(Math.max(n,4),c);
+  const pl=plays(Math.max(n,4),c,R),est=estMin(cfg.points,R);
+  const ok=n>=4;
+  $('#play').innerHTML=`
+  <div class="card"><h2>جلسة جديدة</h2>
+  <p class="mute" style="margin:0 0 10px">اختر الحاضرين اليوم (${n})</p>
+  <div class="chips">${roster.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${present.has(p.id)}" title="${esc(p.name)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addform" id="addf2" style="grid-column:span 2"><input id="newn2" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب"><button class="pri">أضف</button></form>`:'<button class="chip add" id="addtile">+ إضافة</button>'}</div>
+  <div class="set">
+    <label>الملاعب<div class="step"><button data-st="courts" data-d="-1" aria-label="أقل">−</button><span>${c}</span><button data-st="courts" data-d="1" aria-label="أكثر">+</button></div></label>
+    <label>الجولات<div class="step"><button data-st="rounds" data-d="-1" aria-label="أقل">−</button><span>${R}</span><button data-st="rounds" data-d="1" aria-label="أكثر">+</button></div></label>
+    <label>نقاط المباراة<div class="step"><button data-st="points" data-d="-1" aria-label="أقل">−</button><span>${cfg.points}</span><button data-st="points" data-d="1" aria-label="أكثر">+</button></div></label>
+    <label>مدة الحجز (دقيقة)<select id="bk">${[60,90,120,150].map(v=>`<option ${v===cfg.booking?'selected':''}>${v}</option>`).join('')}</select></label>
+  </div>
+  ${ok?`<div class="facts">
+    <div class="fact"><b>${pl.eq?pl.lo:pl.lo+'–'+pl.hi}</b><span class="mute">مباريات لكل لاعب</span></div>
+    <div class="fact"><b>${Math.max(0,n-4*c)}</b><span class="mute">يرتاحون كل جولة</span></div>
+    <div class="fact"><b class="${est>cfg.booking?'warn':''}">~${est} د</b><span class="mute">الوقت المتوقع (مع إحماء)</span></div>
+  </div>
+  ${est>cfg.booking?`<p class="warn" style="margin:0 0 10px">الوقت ما يكفي. نزّل النقاط أو الجولات. <button id="fit" style="min-height:36px">اضبطها تلقائياً</button></p>`:''}
+  ${cfg.points%4?'<p class="mute" style="margin:0 0 10px">ننصح بعدد نقاط من مضاعفات 4 (8، 12، 16…) عشان كل لاعب يرسل نفس العدد.</p>':''}
+  ${!pl.eq?'<p class="mute" style="margin:0 0 10px">بهذا العدد من الجولات ما يتساوى عدد المباريات، والترتيب يكون بالمعدل.</p>':''}`
+  :'<p class="mute">تحتاج 4 لاعبين على الأقل.</p>'}
+  <button class="pri" id="go" ${ok?'':'disabled'} style="width:100%">ولّد الجدول وابدأ</button>
+  </div>`;
+  cfg._c=c;cfg._R=R;
+}
+
+function rPlay(){
+  const s=active();if(!s)return rSetup();
+  const R=s.schedule.length,dc=doneCount(s);
+  const cur=s.schedule.findIndex((r,ri)=>!roundDone(s,ri));
+  const tp=tips(s);
+  let h=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">الجلسة: ${dc} من ${R} جولات</h2><span class="mute">${s.points} نقطة للمباراة</span></div>
+  <div class="bar"><i style="width:${R?dc/R*100:0}%"></i></div>
+  ${tp.length?`<ul class="tips">${tp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${!s.startedAt?'<p class="mute" style="margin:6px 0 0">الوقت يبدأ يُحسب من أول جولة تحفظها.</p>':''}
+  </div>`;
+  s.schedule.forEach((r,ri)=>{
+    const ok=roundDone(s,ri);
+    h+=`<details class="round ${ri===cur?'cur':''} ${ok?'ok':''}" ${ri===cur||(!ok&&cur<0)?'open':''}>
+    <summary><span>الجولة ${ri+1}</span><span class="st">${ok?'محفوظة ✓':ri===cur?'الحالية':''}</span></summary>
+    ${r.m.map((m,mi)=>{const k=ri+'_'+mi,sc=drafts[k]||s.scores[k]||['',''];return `
+      <div class="match"><span class="ct">ملعب ${mi+1}</span>
+      <span class="team">${m[0].map(id=>esc(nm(s,id))).join(' + ')}</span><input inputmode="numeric" type="number" min="0" max="99" aria-label="نقاط الفريق الأول" data-k="${k}" data-i="0" value="${sc[0]}">
+      <span class="vs">ضد</span>
+      <span class="team">${m[1].map(id=>esc(nm(s,id))).join(' + ')}</span><input inputmode="numeric" type="number" min="0" max="99" aria-label="نقاط الفريق الثاني" data-k="${k}" data-i="1" value="${sc[1]}">
+      </div>`}).join('')}
+    ${r.rest.length?`<div class="rest">راحة: ${r.rest.map(id=>esc(nm(s,id))).join('، ')}</div>`:''}
+    <div class="ract"><button class="pri" data-save="${ri}">احفظ الجولة ${ri+1}</button><span class="mute" id="m${ri}"></span></div>
+    </details>`;
+  });
+  h+=`<div class="card row"><button id="finish" class="${dc===R?'pri':''}">إنهاء الجلسة ونقلها للسجل</button>${dc===0?'<button id="regen">جدول جديد</button><button id="cancel">إلغاء</button>':''}</div>`;
+  $('#play').innerHTML=h;
+}
+
+function boardTable(s){
+  const {arr,eq}=standings(s);
+  return `<div class="scroll"><table><thead><tr><th>#</th><th>اللاعب</th><th>${eq?'النقاط':'المعدل'}</th><th>${eq?'المعدل':'النقاط'}</th><th>م</th><th>ف-ت-خ</th><th>±</th></tr></thead><tbody>
+  ${arr.map((o,i)=>`<tr class="${i===0&&o.mp?'top':''}"><td>${i+1}</td><td>${esc(nm(s,o.id))}</td><td class="n">${eq?o.pts:o.avg.toFixed(1)}</td><td>${eq?o.avg.toFixed(1):o.pts}</td><td>${o.mp}</td><td>${o.w}-${o.d}-${o.l}</td><td>${o.diff>0?'+':''}${o.diff}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function rBoard(){
+  const s=active()||sessions[0];
+  if(!s){$('#board').innerHTML='<div class="card mute">ما فيه جلسات بعد.</div>';return}
+  $('#board').innerHTML=`<div class="card"><h2>${s.done?'آخر جلسة':'الترتيب الحالي'}</h2><p class="mute" style="margin:0 0 8px">${new Date(s.created).toLocaleDateString('ar-SA-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})} · ${doneCount(s)} من ${s.schedule.length} جولات</p>${boardTable(s)}<p class="mute">م: مباريات · ف-ت-خ: فوز-تعادل-خسارة · ±: فارق النقاط</p></div>
+  <div class="card"><h2>اقتراحات</h2>${(()=>{const t=tips(s);return t.length?`<ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="mute">ما فيه ملاحظات الحين.</p>'})()}</div>`;
+}
+
+function rPlayers(){
+  $('#players').innerHTML=`<div class="card"><h2>قائمة اللاعبين (${roster.length})</h2>
+  <form id="addf" class="row" style="margin-bottom:12px"><input id="newn" placeholder="اسم لاعب جديد" style="flex:1" maxlength="30"><button class="pri">أضف</button></form>
+  ${roster.map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>${esc(p.name)}</span><span class="row"><button data-ren="${esc(p.id)}">تعديل</button><button data-del="${esc(p.id)}" aria-label="حذف ${esc(p.name)}">حذف</button></span></div>`).join('')}
+  </div>
+  <div class="card"><h2>نسخة احتياطية</h2><p class="mute" style="margin:0 0 10px">البيانات محفوظة على هذا الجوال بس. خذ نسخة كل فترة، أو قبل ما تمسح المتصفح أو تغيّر الجوال.</p>
+  <div class="row"><button id="backup">تنزيل نسخة</button><label class="row" style="cursor:pointer"><span style="background:var(--court2);border-radius:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:700">استرجاع نسخة</span><input type="file" id="restore" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></div>
+  ${allTime()}`;
+}
+function allTime(){
+  const done=sessions.filter(s=>s.done);if(!done.length)return '';
+  const t={};done.forEach(s=>standings(s).arr.forEach(o=>{if(!o.mp)return;const k=o.id;t[k]=t[k]||{id:k,name:nm(s,k),pts:0,mp:0,w:0,ses:0,first:0};const x=t[k];x.pts+=o.pts/s.points;x.mp+=o.mp;x.w+=o.w;x.ses++}));
+  done.forEach(s=>{const a=standings(s).arr;if(a[0]&&a[0].mp&&t[a[0].id])t[a[0].id].first++});
+  const arr=Object.values(t).sort((a,b)=>b.pts/b.mp-a.pts/a.mp);
+  return `<div class="card"><h2>الترتيب العام (${done.length} جلسات)</h2><p class="mute" style="margin:0 0 8px">النسبة = متوسط حصة اللاعب من نقاط المباراة، عشان تتقارن الجلسات حتى لو اختلف عدد النقاط.</p>
+  <div class="scroll"><table><thead><tr><th>اللاعب</th><th>النسبة</th><th>مباريات</th><th>فوز</th><th>جلسات</th><th>المركز الأول</th></tr></thead><tbody>
+  ${arr.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${Math.round(x.pts/x.mp*100)}%</td><td>${x.mp}</td><td>${x.w}</td><td>${x.ses}</td><td>${x.first||''}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function rHist(){
+  const done=sessions.filter(s=>s.done);
+  $('#hist').innerHTML=done.length?done.map(s=>{const a=standings(s).arr;return `<details class="card"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">${new Date(s.created).toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})} — الفايز: ${esc(nm(s,a[0]&&a[0].id))}</summary>${boardTable(s)}<p><button data-rm="${esc(s.id)}">حذف الجلسة</button></p></details>`}).join(''):'<div class="card mute">ما فيه جلسات منتهية بعد.</div>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){tab=b.dataset.t;render();return}
+  if(b.dataset.p){const id=b.dataset.p;present.has(id)?present.delete(id):present.add(id);cfg.rounds=null;render();return}
+  if(b.dataset.st){const d=+b.dataset.d;if(b.dataset.st==='courts'){cfg.courts=Math.max(1,cfg._c+d);cfg.rounds=null}else if(b.dataset.st==='points')cfg.points=Math.max(4,Math.min(40,cfg.points+d));else cfg.rounds=Math.max(1,Math.min(30,cfg._R+d));render();return}
+  if(b.id==='fit'){let p=cfg.points,R=cfg._R;while(p>8&&estMin(p,R)>cfg.booking)p-=4;cfg.points=p;while(R>1&&estMin(p,R)>cfg.booking)R--;cfg.rounds=R;render();return}
+  if(b.id==='go'){
+    const ids=roster.filter(p=>present.has(p.id)).map(p=>p.id);
+    b.disabled=true;b.textContent='جاري التوليد…';await new Promise(r=>setTimeout(r,30));
+    const g=genSchedule(ids,cfg._c,cfg._R);
+    const names={};ids.forEach(id=>names[id]=roster.find(p=>p.id===id).name);
+    drafts={};
+    await saveSession({id:'s'+Date.now(),created:Date.now(),startedAt:null,players:ids,names,courts:cfg._c,points:cfg.points,booking:cfg.booking,schedule:g.rounds.map(r=>({m:r.m,rest:r.rest})),scores:{},done:false});
+    return;
+  }
+  if(b.dataset.save!=null){
+    const s=JSON.parse(JSON.stringify(active())),ri=+b.dataset.save,msg=$('#m'+ri);
+    const sc={};let bad=false;
+    s.schedule[ri].m.forEach((m,mi)=>{const k=ri+'_'+mi,v=[0,1].map(i=>document.querySelector(`input[data-k="${k}"][data-i="${i}"]`).value);if(v.some(x=>x===''||isNaN(+x)||+x<0))bad=true;sc[k]=v.map(Number)});
+    if(bad){msg.textContent='كمّل نتايج كل الملاعب.';return}
+    Object.assign(s.scores,sc);Object.keys(sc).forEach(k=>delete drafts[k]);
+    if(!s.startedAt)s.startedAt=Date.now()-(s.points*35/60+1)*60000;
+    await saveSession(s);return;
+  }
+  if(b.id==='finish'){const s=active();if(doneCount(s)<s.schedule.length&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='فيه جولات ما انحفظت — اضغط مرة ثانية للتأكيد';return}const c=JSON.parse(JSON.stringify(s));c.done=true;await saveSession(c);tab='board';render();return}
+  if(b.id==='regen'||b.id==='cancel'){const s=active();if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟ اضغط مرة ثانية';return}present=new Set(s.players);if(b.id==='cancel')present=null;await delSession(s.id);return}
+  if(b.dataset.del){const id=b.dataset.del;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الحذف';return}roster=roster.filter(p=>p.id!==id);await saveRoster();return}
+  if(b.dataset.ren){const id=b.dataset.ren,p=roster.find(x=>x.id===id);const row=b.closest('.row').parentElement;row.innerHTML=`<form class="row" data-renf="${esc(id)}" style="flex:1"><input value="${esc(p.name)}" maxlength="30" style="flex:1"><button class="pri">حفظ</button></form>`;row.querySelector('input').focus();return}
+  if(b.dataset.rm){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد حذف الجلسة';return}await delSession(b.dataset.rm);return}
+  if(b.id==='addtile'){addOpen=true;render();const i=$('#newn2');i&&i.focus();return}
+  if(b.id==='backup'){backup();return}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(e.target.id==='addf'||e.target.id==='addf2'){const inp=e.target.querySelector('input'),v=inp.value.trim();if(e.target.id==='addf2')addOpen=false;if(!v||roster.some(p=>p.name===v)){inp.value='';render();return}const p={id:'p'+uid(),name:v};roster.push(p);if(present)present.add(p.id);inp.blur();pendingRender=false;await saveRoster();render();if(e.target.id==='addf')setTimeout(()=>{const i=$('#newn');i&&i.focus()},60);return}
+  const f=e.target.closest('[data-renf]');if(f){const v=f.querySelector('input').value.trim();const p=roster.find(x=>x.id===f.dataset.renf);if(v&&p){p.name=v;f.querySelector('input').blur();await saveRoster()}}
+});
+document.addEventListener('input',e=>{
+  const i=e.target;if(!i.dataset.k)return;const s=active();if(!s)return;
+  const k=i.dataset.k,d=drafts[k]||(s.scores[k]?s.scores[k].map(String):['','']);d[+i.dataset.i]=i.value;
+  const o=1-i.dataset.i,other=document.querySelector(`input[data-k="${k}"][data-i="${o}"]`);
+  if(i.value!==''&&+i.value<=s.points&&(other.value===''||other.dataset.auto==='1')){other.value=s.points-+i.value;other.dataset.auto='1';d[o]=other.value}
+  i.dataset.auto='';drafts[k]=d;
+});
+document.addEventListener('change',e=>{if(e.target.id==='bk'){cfg.booking=+e.target.value;render()}});
+
+function backup(){
+  const blob=new Blob([JSON.stringify({app:'padel-social',v:1,saved:Date.now(),roster,sessions})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);const d=new Date();
+  a.download=`padel-backup-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+document.addEventListener('change',e=>{if(e.target.id!=='restore')return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.app!=='padel-social'||!Array.isArray(d.roster))throw 0;roster=d.roster;sessions=d.sessions||[];present=null;drafts={};lsSave();note('تم استرجاع النسخة.');render()}).catch(()=>note('الملف مو نسخة احتياطية صحيحة.'))});
+
+/* ---------- boot ---------- */
+const SEED=["عبدالله","أسامة","عبدو","حسين","أحمد","منتظر","منير","مهدي","سيد حسين","حسن","فرات"];
+mode='local';
+try{if(localStorage.getItem(LS)===null){roster=SEED.map((n,i)=>({id:'p'+String(i+1).padStart(2,'0'),name:n}));lsSave()}}catch(e){}
+lsLoad();
+try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){note('المتصفح مانع الحفظ. افتح التطبيق من أيقونة الشاشة الرئيسية.')}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+}
+</script>
+</body>
+</html>
