@@ -76,6 +76,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-in
 .pill button{width:46px;min-height:34px;font-size:22px;line-height:1;font-weight:400}
 .pill button+button{border-inline-start:.5px solid var(--sep)}
 .pill button:active{background:var(--sep)}
+.pill button:disabled{opacity:.3}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--fill);border-radius:9px;padding:2px;width:200px}
 .seg button{min-height:32px;border-radius:7px;font-size:15px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--seg);box-shadow:0 2px 6px rgba(0,0,0,.12)}
@@ -268,9 +269,9 @@ function rSetup(){
   <div class="tiles">${roster.map(p=>`<button class="tile" data-p="${esc(p.id)}" aria-pressed="${present.has(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="addf2"><input id="newn2" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="tile add" id="addtile">+ إضافة</button>'}</div>
   <div class="sh"><span>الإعدادات</span></div>
   <div class="grp">
-    <div class="rw"><span class="gr">الملاعب</span><div class="stp"><b>${c}</b><div class="pill"><button data-st="courts" data-d="-1" aria-label="أقل">−</button><button data-st="courts" data-d="1" aria-label="أكثر">+</button></div></div></div>
-    <div class="rw"><span class="gr">الجولات</span><div class="stp"><b>${R}</b><div class="pill"><button data-st="rounds" data-d="-1" aria-label="أقل">−</button><button data-st="rounds" data-d="1" aria-label="أكثر">+</button></div></div></div>
-    <div class="rw"><span class="gr">نقاط المباراة</span><div class="stp"><b>${cfg.points}</b><div class="pill"><button data-st="points" data-d="-1" aria-label="أقل">−</button><button data-st="points" data-d="1" aria-label="أكثر">+</button></div></div></div>
+    <div class="rw"><span class="gr">الملاعب</span><div class="stp"><b>${c}</b><div class="pill"><button data-st="courts" data-d="-1" aria-label="أقل" ${c<=1?"disabled":""}>−</button><button data-st="courts" data-d="1" aria-label="أكثر" ${c>=maxC?"disabled":""}>+</button></div></div></div>
+    <div class="rw"><span class="gr">الجولات</span><div class="stp"><b>${R}</b><div class="pill"><button data-st="rounds" data-d="-1" aria-label="أقل" ${R<=1?"disabled":""}>−</button><button data-st="rounds" data-d="1" aria-label="أكثر" ${R>=30?"disabled":""}>+</button></div></div></div>
+    <div class="rw"><span class="gr">نقاط المباراة</span><div class="stp"><b>${cfg.points}</b><div class="pill"><button data-st="points" data-d="-1" aria-label="أقل" ${cfg.points<=4?"disabled":""}>−</button><button data-st="points" data-d="1" aria-label="أكثر" ${cfg.points>=40?"disabled":""}>+</button></div></div></div>
     <div class="rw"><span class="gr">مدة الحجز</span><div class="seg">${[60,90,120].map(v=>`<button data-bk="${v}" aria-pressed="${v===cfg.booking}">${v} د</button>`).join('')}</div></div>
   </div>
   ${cfg.points%4?'<p class="foot">ننصح بمضاعفات 4 (8، 12، 16…) عشان كل لاعب يرسل نفس العدد.</p>':''}
@@ -450,7 +451,6 @@ async function askAI(b){
 /* no zoom */
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('input,textarea'))e.preventDefault();lastT=n},{passive:false});
 
 /* large title → compact bar */
 new IntersectionObserver(([en])=>$('#bar').classList.toggle('on',!en.isIntersecting),{rootMargin:'-40px 0px 0px 0px'}).observe($('#ttl'));
