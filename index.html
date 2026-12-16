@@ -213,7 +213,7 @@ const inClaude=!!(window.claude&&window.claude.use);
 let db=null,mode='wait',sample=null;
 let roster=[],sessions=[],tab='play';
 let present=new Set();
-let cfg={courts:null,points:12,booking:60,rounds:null,fmt:'am',bal:false,cost:''};
+let cfg={courts:null,points:12,booking:60,rounds:null};
 let drafts={},openR=new Set(),addOpen=false,histOpen=null,histMonth=null,pendingRender=false,undoSnap=null;
 
 /* ---------- storage ---------- */
@@ -268,7 +268,7 @@ function tips(s){
     else t.push('ماشين على الوقت.');
   }
   const scs=Object.values(s.scores),blow=scs.filter(x=>Math.abs(x[0]-x[1])>=Math.max(6,s.points*.5)).length;
-  if(scs.length>=6&&blow/scs.length>=.4)t.push(s.fmt==='mex'?'نتايج كثيرة فارقها كبير حتى مع المكسيكانو: المستويات متفاوتة جداً.':'نتايج كثيرة فارقها كبير: المستويات متفاوتة. الجلسة الجاية فعّلوا «توازن المستويات» أو جرّبوا المكسيكانو.');
+  if(scs.length>=6&&blow/scs.length>=.4)t.push('نتايج كثيرة فارقها كبير: المستويات متفاوتة بين اللاعبين.');
   const {arr,eq}=standings(s);
   if(dc>=2&&arr[1]&&arr[0].mp&&arr[0].avg-arr[1].avg>s.points*.15)t.push(`${nm(s,arr[0].id)} متقدم بفارق واضح في المعدل.`);
   if(!eq)t.push('عدد المباريات مو متساوي بين اللاعبين، فالترتيب بالمعدل.');
@@ -305,28 +305,21 @@ function render(){
   wake();
 }
 const pillBtns=(k,dn,up)=>`<div class="pill"><button data-st="${k}" data-d="-1" aria-label="أقل" ${dn?'disabled':''}>−</button><button data-st="${k}" data-d="1" aria-label="أكثر" ${up?'disabled':''}>+</button></div>`;
-function backupBanner(){if(db)return '';let lb=0;try{lb=+localStorage.getItem(LB)||0}catch(e){}
-  const need=sessions.some(s=>s.done&&(s.finishedAt||s.created)>lb);return need?`<div class="ban"><span>${lb?'فيه جلسات جديدة ما لها نسخة احتياطية.':'ما عندك نسخة احتياطية للبيانات.'}</span><button id="backup">احفظ نسخة</button></div>`:''}
 
 function rSetup(){
   [...present].forEach(id=>{if(!roster.find(p=>p.id===id))present.delete(id)});
   const n=present.size,maxC=Math.max(1,Math.floor(n/4)),c=cfg.courts?Math.min(cfg.courts,maxC):maxC;
   const R=cfg.rounds||defaultRounds(Math.max(n,4),c),pl=plays(Math.max(n,4),c,R),est=estMin(cfg.points,R),ok=n>=4;
-  const all=n===roster.length&&n>0,rt=ratings(),canBal=rt.n>=2;
+  const all=n===roster.length&&n>0;
   $('#v-play').innerHTML=`
   <div class="sh"><span>الحاضرون اليوم (${n})</span>${roster.length?`<button id="selall">${all?'إلغاء الكل':'تحديد الكل'}</button>`:''}</div>
   <div class="tiles">${roster.map(p=>`<button class="tile" data-p="${esc(p.id)}" aria-pressed="${present.has(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="addf2"><input id="newn2" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="tile add" id="addtile">+ إضافة</button>'}</div>
-  <div class="sh"><span>النظام</span></div>
-  <div class="grp"><div class="rw"><div class="seg two wide">${[['am','أمريكانو'],['mex','مكسيكانو']].map(([k,l])=>`<button data-fmt="${k}" aria-pressed="${cfg.fmt===k}">${l}</button>`).join('')}</div></div>
-  <div class="rw"><span class="gr mute">${cfg.fmt==='mex'?'أول جولة عشوائية، وبعدها كل جولة تتركب حسب الترتيب: الأول والرابع ضد الثاني والثالث. مباريات متقاربة.':'زملاء وخصوم يتغيرون كل جولة بالتساوي، والجدول كامل من البداية.'}</span></div>
-  ${cfg.fmt==='am'?`<div class="rw"><span class="gr">توازن المستويات<div class="sm">${canBal?'يوزع الفرق حسب مستوى اللاعبين في الجلسات السابقة':'يشتغل بعد جلستين منتهية على الأقل'}</div></span><button class="sw" role="switch" id="bal" aria-checked="${cfg.bal&&canBal}" ${canBal?'':'disabled'} aria-label="توازن المستويات"></button></div>`:''}</div>
   <div class="sh"><span>الإعدادات</span></div>
   <div class="grp">
     <div class="rw"><span class="gr">الملاعب</span><div class="stp"><b>${c}</b>${pillBtns('courts',c<=1,c>=maxC)}</div></div>
     <div class="rw"><span class="gr">الجولات</span><div class="stp"><b>${R}</b>${pillBtns('rounds',R<=1,R>=30)}</div></div>
     <div class="rw"><span class="gr">نقاط المباراة</span><div class="stp"><b>${cfg.points}</b>${pillBtns('points',cfg.points<=4,cfg.points>=40)}</div></div>
     <div class="rw"><span class="gr">مدة الحجز</span><div class="seg">${[60,90,120].map(v=>`<button data-bk="${v}" aria-pressed="${v===cfg.booking}">${v} د</button>`).join('')}</div></div>
-    <div class="rw"><span class="gr">سعر الحجز (ريال)<div class="sm">اختياري، يقسمه على الحاضرين</div></span><input class="cost" id="cost" inputmode="decimal" placeholder="—" value="${esc(cfg.cost)}" aria-label="سعر الحجز"></div>
   </div>
   ${cfg.points%4?'<p class="foot">ننصح بمضاعفات 4 (8، 12، 16…) عشان كل لاعب يرسل نفس العدد.</p>':''}
   ${ok?`<div class="sh"><span>الخلاصة</span></div>
@@ -347,16 +340,10 @@ function scoreBtns(s,ri,mi,ti){const k=ri+'_'+mi,sc=drafts[k]||s.scores[k],v=sc&
 const side=(s,t)=>t.map(id=>`<span>${esc(nm(s,id))}</span>`).join('');
 function matchHTML(s,ri){const r=s.schedule[ri];return r.m.map((m,mi)=>`<div class="mt"><div class="ct">ملعب ${mi+1}</div>
   <div class="duel"><div class="side"><div class="nmz">${side(s,m[0])}</div>${scoreBtns(s,ri,mi,0)}</div><div class="vsx">ضد</div><div class="side"><div class="nmz">${side(s,m[1])}</div>${scoreBtns(s,ri,mi,1)}</div></div></div>`).join('')+(r.rest.length?`<div class="rest">راحة: ${r.rest.map(id=>esc(nm(s,id))).join('، ')}</div>`:'')}
-function costHTML(s){
-  if(!s.cost)return `<div class="grp"><div class="rw"><span class="gr">سعر الحجز</span><button class="lnk" id="setcost">أضف السعر</button></div></div>`;
-  const ppl=s.players.length,per=s.cost/ppl,paid=s.paid||[];
-  return `<div class="grp"><div class="rw"><span class="gr"><b>${money(s.cost)} ريال</b><div class="sm">نصيب كل لاعب ${money(per)} ريال · دفع ${paid.length} من ${ppl}</div></span><button class="lnk" id="setcost">تعديل</button></div>
-  <div style="padding:4px 16px 14px"><div class="sm" style="margin-bottom:8px">اضغط على اللي دفع</div><div class="tiles ptiles">${s.players.map(id=>`<button class="tile" data-paid="${esc(id)}" aria-pressed="${paid.includes(id)}">${esc(nm(s,id))}</button>`).join('')}</div></div></div>`;
-}
 function rPlay(){
   const s=active();if(!s)return rSetup();
   const R=total(s),dc=doneCount(s),cur=curRound(s),tp=tips(s);
-  let h=`<div class="sh"><span>${fmtDate(s.created)} · ${s.fmt==='mex'?'مكسيكانو':'أمريكانو'} · ${s.points} نقطة</span><button id="editp">الحاضرين (${act(s).length})</button></div>
+  let h=`<div class="sh"><span>${fmtDate(s.created)} · ${s.points} نقطة للمباراة</span><button id="editp">الحاضرين (${act(s).length})</button></div>
   <div class="grp"><div style="padding:12px 16px"><div style="display:flex;justify-content:space-between"><b>${dc>=R?'خلصت الجولات':'الجولة '+(dc+1)+' من '+R}</b><span class="mute">${dc}/${R}</span></div><div class="prog"><i style="width:${Math.min(100,dc/R*100)}%"></i></div></div>
   ${tp.map(x=>`<div class="rw"><span class="gr" style="font-size:15px">${esc(x)}</span></div>`).join('')}</div>`;
   if(cur>=0){
@@ -371,7 +358,6 @@ function rPlay(){
   h+=rows(nextL,'الجولات الجاية');
   if(s.fmt==='mex'&&s.schedule.length<R)h+=`${nextL.length?'':'<div class="sh"><span>الجولات الجاية</span></div>'}<div class="grp"><div class="pend">${R-s.schedule.length} جولات باقية، كل جولة تتركب حسب الترتيب بعد ما تحفظ اللي قبلها.</div></div>`;
   h+=rows(doneL,'جولات انلعبت (اضغط للتعديل)');
-  h+=`<div class="sh"><span>الحجز</span></div>${costHTML(s)}`;
   h+=`<div style="margin-top:22px"><button class="btn sec" id="share">مشاركة الترتيب</button>
   <button class="btn ${dc>=R?'pri':'sec'}" id="finish">إنهاء الجلسة</button>
   ${dc===0?'<button class="btn dng" id="cancel">إلغاء الجلسة</button>':''}</div>`;
@@ -388,7 +374,7 @@ function rBoard(){
   const s=active()||sessions[0];
   if(!s){$('#v-board').innerHTML='<p class="mute" style="margin:24px 4px">ما فيه جلسات بعد.</p>';return}
   const {arr,eq}=standings(s),tp=tips(s);
-  $('#v-board').innerHTML=`${backupBanner()}<div class="sh"><span>${s.done?'آخر جلسة':'الجلسة الحالية'} · ${fmtDate(s.created)} · ${doneCount(s)}/${total(s)} جولات</span></div>
+  $('#v-board').innerHTML=`<div class="sh"><span>${s.done?'آخر جلسة':'الجلسة الحالية'} · ${fmtDate(s.created)} · ${doneCount(s)}/${total(s)} جولات</span></div>
   ${podium(s,arr,eq)}<div style="height:10px"></div>${tableRows(s,arr,eq)}
   <div style="margin-top:16px"><button class="btn sec" id="share">مشاركة الترتيب</button></div>
   ${tp.length?`<div class="sh"><span>ملاحظات</span></div><div class="grp">${tp.map(x=>`<div class="rw"><span class="gr" style="font-size:15px">${esc(x)}</span></div>`).join('')}</div>`:''}
@@ -428,15 +414,14 @@ function rHist(){
   const done=sessions.filter(s=>s.done);
   if(histOpen){const s=done.find(x=>x.id===histOpen);if(s){const {arr,eq}=standings(s);
     $('#v-hist').innerHTML=`<button class="back" data-hback="1">‹ السجل</button>
-    <div class="sh"><span>${fmtDate(s.created,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${s.fmt==='mex'?'مكسيكانو':'أمريكانو'} · ${s.players.length} لاعبين · ${s.points} نقطة</span></div>
+    <div class="sh"><span>${fmtDate(s.created,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${s.players.length} لاعبين · ${s.points} نقطة للمباراة</span></div>
     ${podium(s,arr,eq)}<div style="height:10px"></div>${tableRows(s,arr,eq)}
     <div class="sh"><span>نتائج الجولات</span></div><div class="grp">${s.schedule.map((r,ri)=>r.m.map((m,mi)=>{const sc=s.scores[ri+'_'+mi];return sc?`<div class="rw"><span class="sm" style="width:2.2em">ج${ri+1}</span><span class="gr" style="font-size:15px">${team(s,m[0])} <b>${sc[0]}–${sc[1]}</b> ${team(s,m[1])}</span></div>`:''}).join('')).join('')}</div>
-    ${s.cost?`<div class="sh"><span>الحجز</span></div>${costHTML(s)}`:''}
     <div style="margin-top:20px"><button class="btn sec" data-sharei="${esc(s.id)}">مشاركة الترتيب</button><button class="btn dng" data-rm="${esc(s.id)}">حذف الجلسة</button></div>`;return}histOpen=null}
-  $('#v-hist').innerHTML=done.length?backupBanner()+leagueHTML()+`<div class="sh"><span>الجلسات</span></div>`+done.map(s=>{const {arr}=standings(s);return `<button class="hc" data-hopen="${esc(s.id)}">
+  $('#v-hist').innerHTML=done.length?leagueHTML()+`<div class="sh"><span>الجلسات</span></div>`+done.map(s=>{const {arr}=standings(s);return `<button class="hc" data-hopen="${esc(s.id)}">
     <div class="d"><b>${fmtDate(s.created)}</b><span class="chev">‹</span></div>
     <div class="top3">${arr.slice(0,3).filter(o=>o.mp).map((o,i)=>`<span><i class="rk ${i<2?'k'+(i+1):''}" style="font-style:normal">${i+1}</i>${esc(nm(s,o.id))}</span>`).join('')}</div>
-    <div class="chips"><span>${s.fmt==='mex'?'مكسيكانو':'أمريكانو'}</span><span>${s.players.length} لاعبين</span><span>${doneCount(s)} جولات</span><span>${s.points} نقطة</span>${s.cost?`<span>${(s.paid||[]).length}/${s.players.length} دفعوا</span>`:''}</div></button>`}).join('')
+    <div class="chips"><span>${s.players.length} لاعبين</span><span>${doneCount(s)} جولات</span><span>${s.points} نقطة</span></div></button>`}).join('')
     :'<p class="mute" style="margin:24px 4px">ما فيه جلسات منتهية بعد. لما تنهي جلسة تظهر هنا.</p>';
 }
 
@@ -474,7 +459,7 @@ async function makeImage(s){
   g.fillStyle='#d9f23a';g.beginPath();g.arc(W-92,96,14,0,7);g.fill();
   g.font=F(700,34);g.fillStyle='#fff';g.fillText('بادل سوشل',W-120,108);
   g.font=F(700,72);g.fillText('الترتيب',W-80,215);
-  g.font=F(400,32);g.fillStyle='rgba(255,255,255,.8)';g.fillText(`${fmtDate(s.created)} · ${s.fmt==='mex'?'مكسيكانو':'أمريكانو'} · ${doneCount(s)} جولات`,W-80,272);
+  g.font=F(400,32);g.fillStyle='rgba(255,255,255,.8)';g.fillText(`${fmtDate(s.created)} · ${doneCount(s)} جولات`,W-80,272);
   const v=o=>eq?o.pts+' نقطة':o.avg.toFixed(1)+' معدل';
   const pod=[[list[1],2,W/2+300,190],[list[0],1,W/2,260],[list[2],3,W/2-300,140]];
   g.textAlign='center';
@@ -503,7 +488,7 @@ async function shareSheet(s){
   shareSheet.file=file;shareSheet.s=s;
 }
 function shareText(s){const {arr,eq}=standings(s);
-  return `بادل سوشل · ${fmtDate(s.created)}\n${s.fmt==='mex'?'مكسيكانو':'أمريكانو'} · ${doneCount(s)} من ${total(s)} جولات · ${s.points} نقطة للمباراة\n\n`+arr.filter(o=>o.mp).map((o,i)=>`${i+1}. ${nm(s,o.id)} — ${eq?o.pts+' نقطة':o.avg.toFixed(1)+' معدل'} (${o.w} فوز${o.d?'، '+o.d+' تعادل':''}، ${o.l} خسارة)`).join('\n')+(s.cost?`\n\nالحجز ${money(s.cost)} ريال · على كل لاعب ${money(s.cost/s.players.length)} ريال`+((s.paid||[]).length<s.players.length?`\nما دفع: ${s.players.filter(id=>!(s.paid||[]).includes(id)).map(id=>nm(s,id)).join('، ')}`:''):'')}
+  return `بادل سوشل · ${fmtDate(s.created)}\n${doneCount(s)} من ${total(s)} جولات · ${s.points} نقطة للمباراة\n\n`+arr.filter(o=>o.mp).map((o,i)=>`${i+1}. ${nm(s,o.id)} — ${eq?o.pts+' نقطة':o.avg.toFixed(1)+' معدل'} (${o.w} فوز${o.d?'، '+o.d+' تعادل':''}، ${o.l} خسارة)`).join('\n')}
 async function copyText(s){const t=shareText(s);try{await navigator.clipboard.writeText(t);closeSheet();toast('تم النسخ، الصقه في القروب')}catch(e){openSheet(`<h4>انسخ النص</h4><p>اضغط مطولاً على النص ثم «نسخ».</p><textarea readonly>${esc(t)}</textarea>`);setTimeout(()=>{const a=$('#sheet textarea');a&&a.select()},300)}}
 
 /* ---------- sheets ---------- */
@@ -519,12 +504,8 @@ function attSheet(){const s=active();attSel=attSel||new Set(act(s));
   <div class="tiles">${roster.map(p=>`<button class="tile" data-att="${esc(p.id)}" aria-pressed="${attSel.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>
   <p class="foot" style="text-align:center">${attSel.size} حاضرين${attSel.size<4?' · لازم 4 على الأقل':''}</p>
   <div style="margin-top:10px"><button class="btn pri" id="attok" ${attSel.size<4?'disabled':''}>طبّق</button><button class="btn sec" data-close="1">إلغاء</button></div>`)}
-function costSheet(s){openSheet(`<h4>سعر الحجز</h4><p>يتقسم بالتساوي على ${s.players.length} لاعبين.</p>
-  <form id="costf" class="grp"><div class="rw"><input id="costv" inputmode="decimal" value="${esc(s.cost||'')}" placeholder="مثلاً 400" style="flex:1;border:0;background:none;font-size:20px;min-height:40px;outline:none;text-align:center"><span class="mute">ريال</span></div></form>
-  <div style="margin-top:12px"><button class="btn pri" id="costok">حفظ</button>${s.cost?'<button class="btn dng" id="costclr">إزالة السعر</button>':''}</div>`);setTimeout(()=>{const i=$('#costv');i&&i.focus()},250)}
 const parseNum=v=>{v=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').trim();const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
 
-const costTarget=()=>tab==='hist'&&histOpen?sessions.find(x=>x.id===histOpen):active();
 /* ---------- actions ---------- */
 async function applyAttendance(){
   const s=clone(active()),ids=roster.filter(p=>attSel.has(p.id)).map(p=>p.id);if(ids.length<4)return;
@@ -533,7 +514,7 @@ async function applyAttendance(){
   const keep=s.schedule.slice(0,dc);
   Object.keys(s.scores).forEach(k=>{if(+k.split('_')[0]>=dc)delete s.scores[k]});Object.keys(drafts).forEach(k=>{if(+k.split('_')[0]>=dc)delete drafts[k]});
   if(s.fmt==='mex'){s.schedule=keep;if(s.schedule.length<total(s))s.schedule.push(mexNext(s))}
-  else{const left=total(s)-dc;let gen=[];if(left>0){const h=schedHistory(keep);const rt=s.balance?ratings().r:null;gen=genSchedule(ids,s.courts,left,null,{...h,rating:rt}).rounds.map(r=>({m:r.m,rest:r.rest}))}s.schedule=keep.concat(gen)}
+  else{const left=total(s)-dc;let gen=[];if(left>0){const h=schedHistory(keep);gen=genSchedule(ids,s.courts,left,null,h).rounds.map(r=>({m:r.m,rest:r.rest}))}s.schedule=keep.concat(gen)}
   if(tmr&&tmr.sid===s.id){tmr=null;tSave()}
   attSel=null;closeSheet();undoSnap=clone(active());await saveSession(s);toast(`انحدّث الحاضرين (${ids.length})`,true);
 }
@@ -558,8 +539,6 @@ document.addEventListener('click',async e=>{
   if(d.t){if(tab===d.t&&d.t==='hist')histOpen=null;tab=d.t;render();window.scrollTo(0,0);return}
   if(d.p){present.has(d.p)?present.delete(d.p):present.add(d.p);cfg.rounds=null;render();return}
   if(b.id==='selall'){present=present.size===roster.length?new Set():new Set(roster.map(p=>p.id));cfg.rounds=null;render();return}
-  if(d.fmt){cfg.fmt=d.fmt;render();return}
-  if(b.id==='bal'){cfg.bal=!cfg.bal;render();return}
   if(d.bk){cfg.booking=+d.bk;render();return}
   if(d.st){const x=+d.d;if(d.st==='courts'){cfg.courts=Math.max(1,cfg._c+x);cfg.rounds=null}else if(d.st==='points')cfg.points=Math.max(4,Math.min(40,cfg.points+x));else cfg.rounds=Math.max(1,Math.min(30,cfg._R+x));render();return}
   if(b.id==='fit'){let p=cfg.points,R=cfg._R;while(p>8&&estMin(p,R)>cfg.booking)p-=4;cfg.points=p;while(R>1&&estMin(p,R)>cfg.booking)R--;cfg.rounds=R;render();return}
@@ -567,10 +546,9 @@ document.addEventListener('click',async e=>{
   if(b.id==='go'){
     const ids=roster.filter(p=>present.has(p.id)).map(p=>p.id);b.disabled=true;b.textContent='جاري التجهيز…';await new Promise(r=>setTimeout(r,30));
     const names={};ids.forEach(id=>names[id]=roster.find(p=>p.id===id).name);
-    const bal=cfg.fmt==='am'&&cfg.bal&&ratings().n>=2;
-    const s={id:'s'+Date.now(),created:Date.now(),startedAt:null,fmt:cfg.fmt,balance:bal,players:ids,active:ids.slice(),names,courts:cfg._c,points:cfg.points,booking:cfg.booking,total:cfg._R,cost:parseNum(cfg.cost)||0,paid:[],scores:{},done:false,schedule:[]};
-    if(cfg.fmt==='mex'){s.schedule=[mexRound(ids.slice().sort(()=>Math.random()-.5),s.courts,{},[])]}
-    else s.schedule=genSchedule(ids,cfg._c,cfg._R,null,bal?{rating:ratings().r}:{}).rounds.map(r=>({m:r.m,rest:r.rest}));
+    
+    const s={id:'s'+Date.now(),created:Date.now(),startedAt:null,fmt:'am',players:ids,active:ids.slice(),names,courts:cfg._c,points:cfg.points,booking:cfg.booking,total:cfg._R,scores:{},done:false,schedule:[]};
+    s.schedule=genSchedule(ids,cfg._c,cfg._R).rounds.map(r=>({m:r.m,rest:r.rest}));
     drafts={};openR=new Set();tmr=null;tSave();await saveSession(s);window.scrollTo(0,0);return;
   }
   if(d.pick){pickSheet(d.pick,+d.i);return}
@@ -586,9 +564,6 @@ document.addEventListener('click',async e=>{
   if(b.id==='editp'){attSel=null;attSheet();return}
   if(d.att){attSel.has(d.att)?attSel.delete(d.att):attSel.add(d.att);attSheet();return}
   if(b.id==='attok'){await applyAttendance();return}
-  if(b.id==='setcost'){const s=costTarget();s&&costSheet(s);return}
-  if(b.id==='costok'||b.id==='costclr'){const s0=costTarget();if(!s0)return;const s=clone(s0);s.cost=b.id==='costclr'?0:parseNum($('#costv').value);if(!s.cost)s.paid=[];closeSheet();await saveSession(s);return}
-  if(d.paid){const s0=costTarget();if(!s0)return;const s=clone(s0);s.paid=s.paid||[];const i=s.paid.indexOf(d.paid);i<0?s.paid.push(d.paid):s.paid.splice(i,1);await saveSession(s);return}
   if(b.id==='share'){const s=active()||sessions[0];s&&shareSheet(s);return}
   if(d.sharei){const s=sessions.find(x=>x.id===d.sharei);s&&shareSheet(s);return}
   if(b.id==='shimg'){const f=shareSheet.file;try{await navigator.share({files:[f],title:'ترتيب بادل سوشل'})}catch(e){}return}
@@ -606,10 +581,8 @@ document.addEventListener('click',async e=>{
   if(b.id==='backup'){backup();return}
   if(b.id==='askai')askAI(b);
 });
-document.addEventListener('input',e=>{if(e.target.id==='cost')cfg.cost=e.target.value});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='costf'){$('#costok').click();return}
   if(f.id==='addf'||f.id==='addf2'){const inp=f.querySelector('input'),v=inp.value.trim();if(f.id==='addf2')addOpen=false;inp.blur();pendingRender=false;
     if(!v||roster.some(p=>p.name===v)){inp.value='';render();return}
     const p={id:'p'+uid(),name:v};roster.push(p);if(f.id==='addf2')present.add(p.id);await saveRoster();if(f.id==='addf'){toast('انضاف '+v)}return}
