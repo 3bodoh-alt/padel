@@ -66,6 +66,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
 .chip[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff;font-weight:700}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:0}.seg button[aria-pressed=true]{background:var(--court);color:#fff}
 .step{display:flex;align-items:center;gap:6px}.step button{width:44px;padding:0}.step span{min-width:2.5em;text-align:center;font-weight:700;font-size:18px;color:var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
 .fact{background:var(--court2);border-radius:12px;padding:10px}.fact b{display:block;font-size:22px;line-height:1.2}
@@ -193,7 +194,7 @@ function rSetup(){
     <label>الملاعب<div class="step"><button data-st="courts" data-d="-1" aria-label="أقل">−</button><span>${c}</span><button data-st="courts" data-d="1" aria-label="أكثر">+</button></div></label>
     <label>الجولات<div class="step"><button data-st="rounds" data-d="-1" aria-label="أقل">−</button><span>${R}</span><button data-st="rounds" data-d="1" aria-label="أكثر">+</button></div></label>
     <label>نقاط المباراة<div class="step"><button data-st="points" data-d="-1" aria-label="أقل">−</button><span>${cfg.points}</span><button data-st="points" data-d="1" aria-label="أكثر">+</button></div></label>
-    <label>مدة الحجز (دقيقة)<select id="bk">${[60,90,120,150].map(v=>`<option ${v===cfg.booking?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label>مدة الحجز (دقيقة)<div class="seg">${[60,90,120].map(v=>`<button data-bk="${v}" aria-pressed="${v===cfg.booking}">${v}</button>`).join('')}</div></label>
   </div>
   ${ok?`<div class="facts">
     <div class="fact"><b>${pl.eq?pl.lo:pl.lo+'–'+pl.hi}</b><span class="mute">مباريات لكل لاعب</span></div>
@@ -278,6 +279,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){tab=b.dataset.t;render();return}
   if(b.dataset.p){const id=b.dataset.p;present.has(id)?present.delete(id):present.add(id);cfg.rounds=null;render();return}
+  if(b.dataset.bk){cfg.booking=+b.dataset.bk;render();return}
   if(b.dataset.st){const d=+b.dataset.d;if(b.dataset.st==='courts'){cfg.courts=Math.max(1,cfg._c+d);cfg.rounds=null}else if(b.dataset.st==='points')cfg.points=Math.max(4,Math.min(40,cfg.points+d));else cfg.rounds=Math.max(1,Math.min(30,cfg._R+d));render();return}
   if(b.id==='fit'){let p=cfg.points,R=cfg._R;while(p>8&&estMin(p,R)>cfg.booking)p-=4;cfg.points=p;while(R>1&&estMin(p,R)>cfg.booking)R--;cfg.rounds=R;render();return}
   if(b.id==='go'){
@@ -318,7 +320,7 @@ document.addEventListener('input',e=>{
   if(i.value!==''&&+i.value<=s.points&&(other.value===''||other.dataset.auto==='1')){other.value=s.points-+i.value;other.dataset.auto='1';d[o]=other.value}
   i.dataset.auto='';drafts[k]=d;
 });
-document.addEventListener('change',e=>{if(e.target.id==='bk'){cfg.booking=+e.target.value;render()}});
+document.addEventListener('change',e=>{});
 
 function backup(){
   const blob=new Blob([JSON.stringify({app:'padel-social',v:1,saved:Date.now(),roster,sessions})],{type:'application/json'});
