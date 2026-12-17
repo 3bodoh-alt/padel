@@ -541,7 +541,7 @@ async function copyText(s){const t=shareText(s);try{await navigator.clipboard.wr
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetbg').classList.add('on');$('#toast').classList.remove('on','act')}
 function closeSheet(){$('#sheetbg').classList.remove('on')}
-$('#sheetbg').addEventListener('click',e=>{if(e.target.id==='sheetbg')closeSheet()});
+$('#sheetbg').addEventListener('click',e=>{if(e.target.id!=='sheetbg')return;closeSheet();setW=null;attSel=null;if(fmtOpen){fmtOpen=false;render()}});
 function pickSheet(k,i){const s=active();const [ri,mi]=k.split('_').map(Number);const m=s.schedule[ri].m[mi];const cur=(drafts[k]||s.scores[k]||[])[i];
   const f=fmtOf(s),max=Math.max(f.count==='pts'?s.points:f.count==='games'?f.games:7,cur||0);
   openSheet(`<h4>${team(s,m[i])}</h4><p>${f.count==='pts'?'كم نقطة جابوا؟ النتيجة الثانية تتعبى تلقائياً.':f.count==='games'?'كم شوط كسبوا؟':'كم شوط كسبوا؟ ثم اختر نتيجة الفريق الثاني.'}</p><div class="nums">${Array.from({length:max+1},(_,v)=>`<button data-num="${v}" data-k="${k}" data-i="${i}" aria-pressed="${cur===v}">${v}</button>`).join('')}</div>`)}
