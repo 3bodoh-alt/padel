@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--tint);outline-o
 .brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;opacity:.92}
 .brand i{width:14px;height:14px;border-radius:50%;background:var(--ball);box-shadow:inset -3px 0 0 rgba(0,0,0,.08)}
 .brand b{color:var(--ball)}
+.gsel{margin-inline-start:auto;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:0 14px;min-height:34px;font-size:15px;font-weight:700}
 .hero h1{font-size:34px;line-height:1.1;margin:10px 0 0;font-weight:700}
 .bar{position:fixed;inset:0 0 auto;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;text-align:center;font-weight:700;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:.5px solid var(--sep);transform:translateY(-110%);transition:transform .2s}
 .bar.on{transform:none}
@@ -56,7 +57,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-in
 .lnk{color:var(--tint);font-weight:700;min-height:36px;font-size:16px}
 .note{background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
 </style>
-<header class="hero" id="hero"><div class="brand"><i></i>بادل <b>سوشل</b></div><h1 id="ttl">الجولات</h1></header>
+<header class="hero" id="hero"><div class="brand"><i></i>بادل <b>سوشل</b><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button></div><h1 id="ttl">الجولات</h1></header>
 <div class="bar" id="bar" aria-hidden="true">الجولات</div>
 <main>
 <div id="note" class="note" hidden></div>
@@ -211,18 +212,29 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const TITLES={play:'الجولات',board:'الترتيب',players:'اللاعبون',hist:'السجل'};
 const inClaude=!!(window.claude&&window.claude.use);
 let db=null,mode='wait',sample=null;
-let roster=[],sessions=[],tab='play';
+let roster=[],sessions=[],allSessions=[],groups=[],gid=null,tab='play';
+const LG='padel-group';
+const G0=[['g1','السعد',null],['g2','الجبيل',['محمد','يوسف','جواد','أحمد','عبدالله','لؤي','علي','قصير']]];
+const SEED=["عبدالله","أسامة","عبدو","حسين","أحمد","منتظر","منير","مهدي","سيد حسين","حسن","فرات"];
+const mkRoster=(arr,pre)=>arr.map((n,i)=>({id:pre+String(i+1).padStart(2,'0'),name:n}));
+function defaultGroups(r1){return G0.map(([id,name,arr])=>({id,name,roster:arr?mkRoster(arr,id==='g1'?'p':id+'p'):(r1||mkRoster(SEED,'p'))}))}
+const grp=()=>groups.find(g=>g.id===gid)||groups[0];
+function applyGroup(){if(!groups.length)return;if(!groups.find(g=>g.id===gid)){let c=null;try{c=localStorage.getItem(LG)}catch(e){}gid=groups.find(g=>g.id===c)?c:groups[0].id}
+  roster=grp().roster;sessions=allSessions.filter(x=>(x.gid||'g1')===gid).sort((a,b)=>b.created-a.created)}
+function switchGroup(id){gid=id;try{localStorage.setItem(LG,id)}catch(e){}present=new Set();drafts={};openR=new Set();histOpen=null;histMonth=null;addOpen=false;cfg.rounds=null;cfg.courts=null;applyGroup();render()}
 let present=new Set();
 let cfg={courts:null,points:12,booking:60,rounds:null};
 let drafts={},openR=new Set(),addOpen=false,histOpen=null,histMonth=null,pendingRender=false,undoSnap=null;
 
 /* ---------- storage ---------- */
 const LS='padel-social-v1',LB='padel-lastbackup';
-function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');roster=d.roster||[];sessions=(d.sessions||[]).sort((a,b)=>b.created-a.created)}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({roster,sessions}))}catch(e){}}
-async function saveRoster(){if(db)await db.doc('app/roster').set({players:roster});else lsSave();render()}
-async function saveSession(s){const i=sessions.findIndex(x=>x.id===s.id);if(i<0)sessions.unshift(s);else sessions[i]=s;sessions.sort((a,b)=>b.created-a.created);if(db)await db.doc('sessions/'+s.id).set(s);else lsSave();render()}
-async function delSession(id){sessions=sessions.filter(s=>s.id!==id);if(db)await db.doc('sessions/'+id).delete();else lsSave();render()}
+function migrate(d){if(Array.isArray(d.groups)&&d.groups.length)return{groups:d.groups,sessions:d.sessions||[]};return{groups:defaultGroups(Array.isArray(d.roster)?d.roster:null),sessions:(d.sessions||[]).map(x=>({...x,gid:x.gid||'g1'}))}}
+function lsLoad(){try{const raw=localStorage.getItem(LS);const m=migrate(raw?JSON.parse(raw):{});groups=m.groups;allSessions=m.sessions;if(!raw||!JSON.parse(raw).groups)lsSave()}catch(e){groups=defaultGroups();allSessions=[]}applyGroup()}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({v:3,groups,sessions:allSessions}))}catch(e){}}
+async function saveGroups(){if(db)await db.doc('app/groups').set({groups});else lsSave()}
+async function saveRoster(){grp().roster=roster;await saveGroups();render()}
+async function saveSession(s){if(!s.gid)s.gid=gid;const i=allSessions.findIndex(x=>x.id===s.id);if(i<0)allSessions.unshift(s);else allSessions[i]=s;applyGroup();if(db)await db.doc('sessions/'+s.id).set(s);else lsSave();render()}
+async function delSession(id){allSessions=allSessions.filter(s=>s.id!==id);applyGroup();if(db)await db.doc('sessions/'+id).delete();else lsSave();render()}
 function note(t){const n=$('#note');n.textContent=t;n.hidden=!t}
 function toast(t,undo){const e=$('#toast');e.innerHTML=esc(t)+(undo?'<button id="undo">تراجع</button>':'');e.classList.toggle('act',!!undo);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on','act');if(undo)undoSnap=null},undo?5000:1800)}
 function safeRender(){const a=document.activeElement;if(a&&a.tagName==='INPUT'&&$('main').contains(a)){pendingRender=true;return}render()}
@@ -299,7 +311,7 @@ document.addEventListener('visibilitychange',wake);
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   ['play','board','players','hist'].forEach(id=>{const v=$('#v-'+id);v.hidden=id!==tab;if(id!==tab)v.innerHTML=''});
-  $('#ttl').textContent=TITLES[tab];$('#bar').textContent=TITLES[tab];
+  $('#ttl').textContent=TITLES[tab];$('#bar').textContent=TITLES[tab]+(groups.length?' · '+grp().name:'');const gb=$('#gname');if(gb)gb.textContent=groups.length?grp().name:'';
   if(mode==='wait'){$('#v-'+tab).innerHTML='<p class="mute" style="margin:20px 4px">جاري التحميل…</p>';return}
   ({play:rPlay,board:rBoard,players:rPlayers,hist:rHist})[tab]();
   wake();
@@ -506,6 +518,12 @@ function attSheet(){const s=active();attSel=attSel||new Set(act(s));
   <div style="margin-top:10px"><button class="btn pri" id="attok" ${attSel.size<4?'disabled':''}>طبّق</button><button class="btn sec" data-close="1">إلغاء</button></div>`)}
 const parseNum=v=>{v=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').trim();const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
 
+function groupSheet(){
+  openSheet(`<h4>الجماعات</h4><p>كل جماعة لها لاعبين وجلسات وترتيب خاص فيها.</p>
+  <div class="grp">${groups.map(g=>{const n=allSessions.filter(x=>(x.gid||'g1')===g.id).length;return `<div class="rw" data-grow="${esc(g.id)}"><button class="gr nmb" style="text-align:start;min-height:44px" data-gpick="${esc(g.id)}"><b>${esc(g.name)}</b><div class="sm">${g.roster.length} لاعبين · ${n} جلسات</div></button>${g.id===gid?'<span class="ok">✓</span>':''}<button class="lnk" data-gren="${esc(g.id)}">تعديل</button>${groups.length>1?`<button class="lnk" style="color:var(--red)" data-gdel="${esc(g.id)}">حذف</button>`:''}</div>`}).join('')}</div>
+  <div class="sh"><span>جماعة جديدة</span></div>
+  <form class="grp" id="gaddf"><div class="rw"><input id="gnew" placeholder="اسم الجماعة" maxlength="24" enterkeyhint="done" style="flex:1;border:0;background:none;font-size:17px;min-height:34px;outline:none"><button class="lnk">أضف</button></div></form>
+  <div style="margin-top:14px"><button class="btn sec" data-close="1">تم</button></div>`)}
 /* ---------- actions ---------- */
 async function applyAttendance(){
   const s=clone(active()),ids=roster.filter(p=>attSel.has(p.id)).map(p=>p.id);if(ids.length<4)return;
@@ -536,6 +554,12 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='undo'){if(!undoSnap)return;const u=undoSnap;undoSnap=null;$('#toast').classList.remove('on','act');if(u.done===false&&tab!=='play')tab='play';await saveSession(u);toast('تم التراجع');return}
   if(d.close){closeSheet();attSel=null;return}
+  if(b.id==='gsel'){if(groups.length)groupSheet();return}
+  if(d.gpick){closeSheet();if(d.gpick!==gid){switchGroup(d.gpick);window.scrollTo(0,0);toast('الجماعة: '+grp().name)}return}
+  if(d.gren){const g=groups.find(x=>x.id===d.gren),row=b.closest('[data-grow]');row.innerHTML=`<form class="gr" data-grenf="${esc(g.id)}" style="display:flex;gap:8px"><input value="${esc(g.name)}" maxlength="24" style="flex:1;border:0;background:var(--fill);border-radius:8px;padding:0 10px;font-size:17px;min-height:36px"><button class="lnk">حفظ</button></form>`;row.querySelector('input').focus();return}
+  if(d.gdel){const g=groups.find(x=>x.id===d.gdel),n=allSessions.filter(x=>(x.gid||'g1')===g.id).length;if(d.sure!=='1'){d.sure='1';b.textContent=n?`يحذف ${n} جلسات، تأكيد؟`:'تأكيد';return}
+    const ids=allSessions.filter(x=>(x.gid||'g1')===g.id).map(x=>x.id);groups=groups.filter(x=>x.id!==g.id);allSessions=allSessions.filter(x=>!ids.includes(x.id));
+    if(db){for(const id of ids)await db.doc('sessions/'+id).delete()}await saveGroups();if(gid===g.id){gid=null}applyGroup();present=new Set();groupSheet();render();return}
   if(d.t){if(tab===d.t&&d.t==='hist')histOpen=null;tab=d.t;render();window.scrollTo(0,0);return}
   if(d.p){present.has(d.p)?present.delete(d.p):present.add(d.p);cfg.rounds=null;render();return}
   if(b.id==='selall'){present=present.size===roster.length?new Set():new Set(roster.map(p=>p.id));cfg.rounds=null;render();return}
@@ -547,7 +571,7 @@ document.addEventListener('click',async e=>{
     const ids=roster.filter(p=>present.has(p.id)).map(p=>p.id);b.disabled=true;b.textContent='جاري التجهيز…';await new Promise(r=>setTimeout(r,30));
     const names={};ids.forEach(id=>names[id]=roster.find(p=>p.id===id).name);
     
-    const s={id:'s'+Date.now(),created:Date.now(),startedAt:null,fmt:'am',players:ids,active:ids.slice(),names,courts:cfg._c,points:cfg.points,booking:cfg.booking,total:cfg._R,scores:{},done:false,schedule:[]};
+    const s={id:'s'+Date.now(),gid,created:Date.now(),startedAt:null,fmt:'am',players:ids,active:ids.slice(),names,courts:cfg._c,points:cfg.points,booking:cfg.booking,total:cfg._R,scores:{},done:false,schedule:[]};
     s.schedule=genSchedule(ids,cfg._c,cfg._R).rounds.map(r=>({m:r.m,rest:r.rest}));
     drafts={};openR=new Set();tmr=null;tSave();await saveSession(s);window.scrollTo(0,0);return;
   }
@@ -583,14 +607,16 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;
+  if(f.id==='gaddf'){const v=$('#gnew').value.trim();if(!v)return;if(groups.some(g=>g.name===v)){toast('الاسم موجود');return}const g={id:'g'+uid(),name:v,roster:[]};groups.push(g);await saveGroups();closeSheet();switchGroup(g.id);tab='players';render();toast('انضافت جماعة '+v);return}
+  if(f.dataset.grenf){const v=f.querySelector('input').value.trim(),g=groups.find(x=>x.id===f.dataset.grenf);f.querySelector('input').blur();if(v&&g){g.name=v;await saveGroups()}groupSheet();render();return}
   if(f.id==='addf'||f.id==='addf2'){const inp=f.querySelector('input'),v=inp.value.trim();if(f.id==='addf2')addOpen=false;inp.blur();pendingRender=false;
     if(!v||roster.some(p=>p.name===v)){inp.value='';render();return}
     const p={id:'p'+uid(),name:v};roster.push(p);if(f.id==='addf2')present.add(p.id);await saveRoster();if(f.id==='addf'){toast('انضاف '+v)}return}
   if(f.dataset.renf){const v=f.querySelector('input').value.trim(),p=roster.find(x=>x.id===f.dataset.renf);f.querySelector('input').blur();pendingRender=false;if(v&&p){p.name=v;await saveRoster()}else render()}
 });
 document.addEventListener('change',e=>{if(e.target.id!=='restore')return;const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{const d=JSON.parse(t);if(d.app!=='padel-social'||!Array.isArray(d.roster))throw 0;roster=d.roster;sessions=(d.sessions||[]).sort((a,b)=>b.created-a.created);present=new Set();drafts={};lsSave();toast('تم استرجاع النسخة');render()}).catch(()=>toast('الملف مو نسخة احتياطية صحيحة'))});
-function backup(){const blob=new Blob([JSON.stringify({app:'padel-social',v:2,saved:Date.now(),roster,sessions})],{type:'application/json'});
+  f.text().then(t=>{const d=JSON.parse(t);if(d.app!=='padel-social'||!(Array.isArray(d.roster)||Array.isArray(d.groups)))throw 0;const m=migrate(d);groups=m.groups;allSessions=m.sessions;gid=null;applyGroup();present=new Set();drafts={};lsSave();toast('تم استرجاع النسخة');render()}).catch(()=>toast('الملف مو نسخة احتياطية صحيحة'))});
+function backup(){const blob=new Blob([JSON.stringify({app:'padel-social',v:3,saved:Date.now(),groups,sessions:allSessions})],{type:'application/json'});
   const d=new Date(),name=`padel-backup-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,file=new File([blob],name,{type:'application/json'});
   const done=()=>{try{localStorage.setItem(LB,String(Date.now()))}catch(e){}render()};
   if(navigator.canShare&&navigator.canShare({files:[file]})&&/iP(hone|ad|od)/.test(navigator.userAgent)){navigator.share({files:[file]}).then(done).catch(()=>{});return}
@@ -615,9 +641,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 new IntersectionObserver(([en])=>$('#bar').classList.toggle('on',!en.isIntersecting),{rootMargin:'-40px 0px 0px 0px'}).observe($('#ttl'));
 
 /* ---------- boot ---------- */
-const SEED=["عبدالله","أسامة","عبدو","حسين","أحمد","منتظر","منير","مهدي","سيد حسين","حسن","فرات"];
 function startLocal(msg){mode='local';
-  try{if(localStorage.getItem(LS)===null){roster=SEED.map((n,i)=>({id:'p'+String(i+1).padStart(2,'0'),name:n}));lsSave()}}catch(e){}
   lsLoad();
   try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){msg='المتصفح مانع الحفظ. افتح التطبيق من أيقونة الشاشة الرئيسية.'}
   note(msg||'');render()}
@@ -632,8 +656,8 @@ if(!inClaude){
     let d=null;try{d=await window.claude.use('db')}catch(e){}
     if(!d){clearTimeout(timer);if(mode==='wait')startLocal('الحفظ على هذا الجهاز فقط (سجّل دخولك لحفظ دائم).')}
     else{db=d;let got=0;const ready=()=>{if(++got>=2&&mode!=='db'){clearTimeout(timer);mode='db';note('')}if(mode==='db')safeRender()};
-      db.doc('app/roster').onSnapshot(snap=>{roster=(snap.exists&&snap.data().players)?snap.data().players.map(p=>({...p})):[];ready()},()=>note('تعذر قراءة قائمة اللاعبين.'));
-      db.collection('sessions').onSnapshot(q=>{sessions=q.docs.map(x=>clone(x.data())).sort((a,b)=>b.created-a.created);ready()},()=>note('تعذر قراءة الجلسات.'));}
+      db.doc('app/groups').onSnapshot(snap=>{groups=(snap.exists&&snap.data().groups)?clone(snap.data().groups):defaultGroups();applyGroup();ready()},()=>note('تعذر قراءة الجماعات.'));
+      db.collection('sessions').onSnapshot(q=>{allSessions=q.docs.map(x=>clone(x.data()));applyGroup();ready()},()=>note('تعذر قراءة الجلسات.'));}
     try{const sm=await window.claude.use('sample');if(sm){sample=sm;if(tab==='board')safeRender()}}catch(e){}
   })();
 }
