@@ -223,7 +223,7 @@ body{font-family:"Thmanyah Sans",-apple-system,system-ui,sans-serif}
 .thg{margin-top:8px}
 @media (min-width:760px){.thg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* الحقول داخل صفوف التطبيق (label.rw) ترجع لشكل الصف */
-main label,.psheet label{display:inline;font-size:inherit;color:inherit;margin:0}
+:where(main,.psheet) label{display:inline;font-size:inherit;color:inherit;margin:0}
 .psheet .frm label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 input,textarea{font-size:17px}
 .tin,.cost{padding:0 10px;font-size:16px}
@@ -306,3 +306,5 @@ body.hideamt input[inputmode=tel]{-webkit-text-security:disc;filter:blur(4px)}
 @media (min-width:760px){.seg.wide{max-width:460px;margin-inline:auto}}
 .chips.ngrid .chip.nadd{background:var(--acc-soft);box-shadow:none}
 .gsel{position:relative}.gsel::after{content:"";position:absolute;inset:-6px 0}
+/* الهيدر فوق ظل .subt (الظل يغطي منطقة الشريط العلوي بالآيفون) */
+.hdr{position:relative;z-index:7}
