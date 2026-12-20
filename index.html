@@ -42,6 +42,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--tint);outline-o
 main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom))}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;color:var(--sub);margin:24px 4px 7px}
 .sh button{min-height:28px;font-size:15px;color:var(--tint);font-weight:700}
+.shb{display:flex;align-items:center;gap:6px}
+.sh .more{min-width:40px;min-height:32px;border-radius:99px;background:var(--fill);font-size:20px;line-height:1;padding:0 8px}
 .grp{background:var(--card);border-radius:12px;overflow:hidden}
 .rw{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 16px;position:relative}
 .rw+.rw::before{content:"";position:absolute;top:0;inset-inline:16px 0;border-top:.5px solid var(--sep)}
@@ -57,8 +59,8 @@ main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-in
 .lnk{color:var(--tint);font-weight:700;min-height:36px;font-size:16px}
 .note{background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
 </style>
-<header class="hero" id="hero"><div class="brand"><i></i><span id="bname">بادل <b>سوشل</b></span><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button></div><h1 id="ttl">الجولات</h1></header>
-<div class="bar" id="bar" aria-hidden="true">الجولات</div>
+<header class="hero" id="hero"><div class="brand"><i></i><span id="bname">بادل <b>سوشل</b></span><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button></div><h1 id="ttl">اللعب</h1></header>
+<div class="bar" id="bar" aria-hidden="true">اللعب</div>
 <main>
 <div id="note" class="note" hidden></div>
 <style>
@@ -135,7 +137,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-in
 .sm{font-size:13px;color:var(--sub)}
 .ai{white-space:pre-wrap;padding:12px 16px;font-size:16px}
 </style>
-<section id="v-players" hidden></section>
+<section id="v-org" hidden></section>
 <section id="v-hist" hidden></section>
 <style>
 .hc{display:block;width:100%;text-align:start;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px}
@@ -169,10 +171,10 @@ main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-in
 .toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 <nav class="tabs" role="tablist">
-<button role="tab" data-t="play" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 12h14M12 3v4.5M12 16.5V21M5 7.5h14M5 16.5h14"/></svg>الجولات</button>
+<button role="tab" data-t="play" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 12h14M12 3v4.5M12 16.5V21M5 7.5h14M5 16.5h14"/></svg>اللعب</button>
 <button role="tab" data-t="board" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 21V9h6v12M3 21v-7h6M15 21v-9h6v9M2 21h20"/></svg>الترتيب</button>
-<button role="tab" data-t="players" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.2 4.4 2.3 5 5"/></svg>اللاعبون</button>
 <button role="tab" data-t="hist" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>السجل</button>
+<button role="tab" data-t="org" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg>المنظّم</button>
 </nav>
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -251,6 +253,15 @@ html.lvon,html.lvon body{overflow:hidden}
 .lvbetween .sh{color:rgba(255,255,255,.7)}
 .lvbetween .rw{font-size:19px;min-height:54px}.lvbetween .sh{font-size:16px}
 @media (max-aspect-ratio:1/1){.lvbetween{grid-template-columns:1fr}}
+.orow{width:100%;text-align:start}.orow:disabled{opacity:.45}
+.ppv{background:#10263B;border-radius:14px;padding:10px;display:flex;justify-content:center}
+.ppv .shimg{width:auto;max-width:100%;max-height:52vh;border-radius:8px}
+.ppv.sm2 .shimg{max-height:56vh}
+.ppbox{padding:4px 0}
+.ppg{padding:10px 14px 4px}.ppg+.ppg{border-top:.5px solid var(--sep)}
+.ppl{font-size:13px;color:var(--sub);margin-bottom:8px}
+.ppg .pchips{margin-bottom:6px}
+.ppmore{margin-top:12px}.ppmore summary{font-size:15px;color:var(--tint);font-weight:700;padding:8px 4px;cursor:pointer}
 .attf{display:flex;gap:6px;margin-top:8px}.attf input{flex:1;height:44px;border-radius:12px;border:1px solid var(--sep);background:var(--card);padding:0 12px;font-size:16px}.attf button{padding:0 14px;border-radius:12px;background:var(--court);color:#fff;font-weight:700}
 </style>
 <script src="sched.js"></script>
@@ -260,7 +271,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const clone=o=>JSON.parse(JSON.stringify(o));
-const TITLES={play:'الجولات',board:'الترتيب',players:'اللاعبون',hist:'السجل'};
+const TITLES={play:'اللعب',board:'الترتيب',hist:'السجل',org:'المنظّم'};
 const inClaude=!!(window.claude&&window.claude.use);
 let db=null,mode='wait',sample=null;
 let roster=[],sessions=[],allSessions=[],groups=[],gid=null,tab='play';
@@ -286,7 +297,7 @@ function migrate(d){if(Array.isArray(d.groups))return{groups:d.groups,sessions:d
 function lsLoad(){try{const raw=localStorage.getItem(LS);const m=migrate(raw?JSON.parse(raw):{});groups=m.groups;allSessions=m.sessions;if(!raw||!JSON.parse(raw).groups)lsSave()}catch(e){groups=defaultGroups();allSessions=[]}applyGroup()}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({v:3,groups,sessions:allSessions}))}catch(e){}}
 async function saveGroups(){if(db)await db.doc('app/groups').set({groups});else lsSave()}
-async function saveRoster(){grp().roster=roster;await saveGroups();render()}
+async function saveRoster(){grp().roster=roster;await saveGroups();render();if($('#sheetbg').classList.contains('on')&&$('#sheet [data-roster]'))rosterSheet()}
 async function saveSession(s){if(!s.gid)s.gid=gid;const i=allSessions.findIndex(x=>x.id===s.id);if(i<0)allSessions.unshift(s);else allSessions[i]=s;applyGroup();if(db)await db.doc('sessions/'+s.id).set(s);else lsSave();render()}
 async function delSession(id){allSessions=allSessions.filter(s=>s.id!==id);applyGroup();if(db)await db.doc('sessions/'+id).delete();else lsSave();render()}
 function note(t){const n=$('#note');n.textContent=t;n.hidden=!t}
@@ -400,11 +411,11 @@ document.addEventListener('visibilitychange',wake);
 /* ---------- render ---------- */
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  ['play','board','players','hist'].forEach(id=>{const v=$('#v-'+id);v.hidden=id!==tab;if(id!==tab)v.innerHTML=''});
+  ['play','board','hist','org'].forEach(id=>{const v=$('#v-'+id);v.hidden=id!==tab;if(id!==tab)v.innerHTML=''});
   $('#ttl').textContent=TITLES[tab];$('#bar').textContent=TITLES[tab]+(groups.length?' · '+grp().name:'');const gb=$('#gname');if(gb)gb.textContent=groups.length?grp().name:'الجماعات';{const bn=groups.length&&(grp().brand||{}).name;$('#bname').innerHTML=bn?'<b>'+esc(bn)+'</b>':'بادل <b>سوشل</b>'}
   if(mode==='wait'){$('#v-'+tab).innerHTML='<p class="mute" style="margin:20px 4px">جاري التحميل…</p>';return}
   if(!groups.length){$('#v-'+tab).innerHTML=onboard();return}
-  ({play:rPlay,board:rBoard,players:rPlayers,hist:rHist})[tab]();
+  ({play:rPlay,board:rBoard,hist:rHist,org:rOrg})[tab]();
   wake();
   if(live&&live.on)livePaint();
 }
@@ -427,7 +438,7 @@ function rTour(){
   ${tilesHTML()}
   <div class="sh"><span>البطولة</span></div>
   <div class="grp">
-    <label class="rw"><span class="gr">الاسم</span><input class="tin" id="tname" value="${esc(cfg.tname)}" placeholder="بطولة الخميس" maxlength="30" enterkeyhint="done"></label>
+    <label class="rw"><span class="gr">الاسم</span><input class="tin" id="tname" value="${esc(cfg.tname)}" placeholder="${esc(autoName())}" maxlength="30" enterkeyhint="done"></label>
     <div class="rw"><span class="gr">نقاط المباراة</span><div class="stp"><b>${P}</b>${pillBtns('points',P<=4,P>=40)}</div></div>
     <div class="rw"><span class="gr">الملاعب</span><div class="stp"><b>${c}</b>${pillBtns('courts',c<=1,c>=maxC)}</div></div>
     <div class="rw"><span class="gr">الجولات</span><div class="stp"><b>${R}</b>${pillBtns('rounds',R<=1,R>=30)}</div></div>
@@ -488,10 +499,9 @@ function rPlay(){
   const s=active();if(!s)return rSetup();
   const R=total(s),dc=doneCount(s),cur=curRound(s),tp=tips(s);
   const T=isT(s);
-  let h=`<div class="sh"><span>${T?esc(s.name||'بطولة')+' · '+s.points+' نقطة':fmtDate(s.created)+' · '+esc(fmtLabel(s))}</span>${T?'<button id="subbtn">بديل لاعب</button>':s.mode==='fixed'?'':`<button id="editp">الحاضرين (${act(s).length})</button>`}</div>
+  let h=`<div class="sh"><span>${T?esc(s.name||'بطولة')+' · '+s.points+' نقطة':fmtDate(s.created)+' · '+esc(fmtLabel(s))}</span><span class="shb">${T?'<button id="subbtn">بديل لاعب</button>':s.mode==='fixed'?'':`<button id="editp">الحاضرين (${act(s).length})</button>`}<button id="smenu" class="more" aria-label="خيارات الجلسة">⋯</button></span></div>
   <div class="grp"><div style="padding:12px 16px"><div style="display:flex;justify-content:space-between"><b>${dc>=R?'خلصت الجولات':'الجولة '+((cur>=0?cur:dc)+1)+' من '+R}</b><span class="mute">${dc}/${R}</span></div><div class="prog"><i style="width:${Math.min(100,dc/R*100)}%"></i></div></div>
-  ${tp.map(x=>`<div class="rw"><span class="gr" style="font-size:15px">${esc(x)}</span></div>`).join('')}
-  <button class="rw" id="sset" style="width:100%;text-align:start"><span class="gr lnk" style="display:flex;align-items:center">إعدادات الجلسة</span><span class="sm">${fmtOf(s).count==='pts'?s.points+' نقطة · ':''}${R} جولات</span><span class="chev">‹</span></button></div>`;
+  ${tp.map(x=>`<div class="rw"><span class="gr" style="font-size:15px">${esc(x)}</span></div>`).join('')}</div>`;
   if(cur>=0){
     h+=`<div class="sh"><span>الجولة الحالية</span></div><div class="grp rnd" id="r${cur}">
     <div class="rhead"><h3>الجولة ${cur+1}</h3><div class="tmr" id="tmr" data-r="${cur}"><span class="tv"></span><button id="tgo">ابدأ</button></div></div>
@@ -504,9 +514,7 @@ function rPlay(){
   h+=rows(nextL,'الجولات الجاية');
   if(s.fmt==='mex'&&s.schedule.length<R)h+=`${nextL.length?'':'<div class="sh"><span>الجولات الجاية</span></div>'}<div class="grp"><div class="pend">${R-s.schedule.length} جولات باقية، كل جولة تتركب حسب الترتيب بعد ما تحفظ اللي قبلها.</div></div>`;
   h+=rows(doneL,'جولات انلعبت (اضغط للتعديل)');
-  h+=`<div style="margin-top:22px">${T?'<button class="btn sec" id="pmsg">رسائل اللاعبين بجداولهم</button>':''}<button class="btn sec" id="share">مشاركة الترتيب</button>
-  <button class="btn ${dc>=R?'pri':'sec'}" id="finish">إنهاء الجلسة</button>
-  ${dc===0?'<button class="btn dng" id="cancel">إلغاء الجلسة</button>':''}</div>`;
+  h+=`<div style="margin-top:22px"><button class="btn ${dc>=R?'pri':'sec'}" id="finish">إنهاء ${T?'البطولة':'الجلسة'}</button></div>`;
   $('#v-play').innerHTML=h;tPaint();
 }
 
@@ -522,30 +530,11 @@ function tableRows(s,arr,eq){const f=fmtOf(s);return `<div class="grp">${arr.map
 function rBoard(){
   const s=active()||sessions[0];
   if(!s){$('#v-board').innerHTML='<p class="mute" style="margin:24px 4px">ما فيه جلسات بعد.</p>';return}
-  const {arr,eq}=rankFor(s),tp=tips(s);
+  const {arr,eq}=rankFor(s);
   $('#v-board').innerHTML=`<div class="sh"><span>${isT(s)?esc(s.name||'بطولة'):s.done?'آخر جلسة':'الجلسة الحالية'} · ${fmtDate(s.created)} · ${doneCount(s)}/${total(s)} جولات</span></div>
   ${podium(s,arr,eq)}<div style="height:10px"></div>${tableRows(s,arr,eq)}
-  <div style="margin-top:16px"><button class="btn sec" id="share">مشاركة الترتيب</button></div>
-  ${tp.length?`<div class="sh"><span>ملاحظات</span></div><div class="grp">${tp.map(x=>`<div class="rw"><span class="gr" style="font-size:15px">${esc(x)}</span></div>`).join('')}</div>`:''}
+  <div style="margin-top:16px">${isT(s)&&s.done?`<button class="btn pri" data-tposts="${esc(s.id)}">منشورات البطولة</button>`:''}<button class="btn sec" id="share">مشاركة الترتيب</button></div>
   ${sample?'<div class="sh"><span>تحليل Claude</span></div><div class="grp"><div class="rw"><button class="lnk" id="askai">اطلب اقتراحات للجلسة</button></div><div class="ai" id="ai" hidden></div></div>':''}`;
-}
-
-function rPlayers(){
-  $('#v-players').innerHTML=`<div class="sh"><span>إضافة لاعب</span></div>
-  <form class="grp" id="addf"><div class="rw"><input id="newn" placeholder="اسم لاعب جديد" maxlength="30" enterkeyhint="done" style="flex:1;border:0;background:none;font-size:17px;min-height:34px;outline:none"><button class="lnk">أضف</button></div></form>
-  <div class="sh"><span>القائمة (${roster.length})</span></div>
-  <div class="grp">${roster.map(p=>`<div class="rw" data-row="${esc(p.id)}"><span class="gr"><button class="nmb" style="font-weight:400" data-prof="${esc(p.id)}">${esc(p.name)}</button></span><button class="lnk" data-ren="${esc(p.id)}">تعديل</button><button class="lnk" style="color:var(--red)" data-del="${esc(p.id)}">حذف</button></div>`).join('')||'<div class="rw mute">ما فيه لاعبين.</div>'}</div>
-  <p class="foot">اضغط على اسم اللاعب لملفه وإحصائياته.</p>
-  <div class="sh"><span>صورة الترتيب</span></div><div class="grp">
-   <label class="rw"><span class="gr">الاسم أعلى الصورة</span><input class="tin" id="brandn" value="${esc((grp().brand||{}).name||'')}" placeholder="اسم البطولة" maxlength="24" enterkeyhint="done"></label>
-   <label class="rw" style="flex-wrap:wrap"><span class="gr">سطر أسفل الصورة</span><input class="tin" id="brandl" style="width:100%" value="${esc((grp().brand||{}).line||'')}" placeholder="الحساب ورقم التسجيل" maxlength="60" enterkeyhint="done"></label></div>
-  <p class="foot">يظهر في صورة الترتيب لهذي الجماعة. إذا حطيت اسم، الصورة تاخذ ألوان الهوية.</p>
-  <div class="sh"><span>منشورات</span></div><div class="grp"><div class="rw"><button class="lnk" id="posts">إعلان بطولة · باقي مقاعد · الفائز</button></div></div>
-  <p class="foot">تعبّي البيانات وتطلع لك صورة جاهزة للإنستقرام والواتساب، بوست أو ستوري.</p>
-  ${db?'':`<div class="sh"><span>نسخة احتياطية</span></div><div class="grp">
-   <div class="rw"><button class="lnk" id="backup">تنزيل نسخة</button><span class="gr sm" style="text-align:end">${(()=>{let lb=0;try{lb=+localStorage.getItem(LB)||0}catch(e){}return lb?'آخر نسخة: '+fmtDate(lb,{day:'numeric',month:'long'}):'ما فيه نسخة بعد'})()}</span></div>
-   <label class="rw" style="cursor:pointer"><span class="lnk" style="display:flex;align-items:center">استرجاع نسخة</span><input type="file" id="restore" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
-   <p class="foot">البيانات محفوظة على هذا الجهاز بس. خذ نسخة كل فترة، وقبل ما تغيّر الجوال.</p>`}`;
 }
 
 function league(filter){
@@ -592,7 +581,7 @@ function rHist(){
     <div class="sh"><span>${isT(s)?esc(s.name||'بطولة')+' · ':''}${fmtDate(s.created,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${s.players.length} لاعبين · ${esc(fmtLabel(s))}</span></div>
     ${podium(s,arr,eq)}<div style="height:10px"></div>${tableRows(s,arr,eq)}
     <div class="sh"><span>نتائج الجولات</span></div><div class="grp">${s.schedule.map((r,ri)=>r.m.map((m,mi)=>{const sc=s.scores[ri+'_'+mi];return sc?`<div class="rw"><span class="sm" style="width:2.2em">ج${ri+1}</span><span class="gr" style="font-size:15px">${teamR(s,m[0],ri)} <b>${sc[0]}–${sc[1]}</b> ${teamR(s,m[1],ri)}</span></div>`:''}).join('')).join('')}</div>
-    <div style="margin-top:20px"><button class="btn sec" data-sharei="${esc(s.id)}">مشاركة الترتيب</button><button class="btn dng" data-rm="${esc(s.id)}">حذف الجلسة</button></div>`;return}histOpen=null}
+    <div style="margin-top:20px">${isT(s)?`<button class="btn sec" data-tposts="${esc(s.id)}">منشورات البطولة</button>`:''}<button class="btn sec" data-sharei="${esc(s.id)}">مشاركة الترتيب</button><button class="btn dng" data-rm="${esc(s.id)}">حذف الجلسة</button></div>`;return}histOpen=null}
   const hasT=done.some(isT);if(!hasT)histKind='friendly';
   const list=done.filter(x=>histKind==='tour'?isT(x):!isT(x));
   const kseg=hasT?`<div class="seg two wide kseg">${[['friendly','اللعب الحبي'],['tour','البطولات']].map(([k,l])=>`<button data-hk="${k}" aria-pressed="${histKind===k}">${l}</button>`).join('')}</div>`:'';
@@ -637,7 +626,7 @@ function profile(id){
 async function makeImage(s,fmt){
   try{await Promise.all([document.fonts.load('700 40px "Thmanyah Sans"'),document.fonts.load('400 30px "Thmanyah Sans"')])}catch(e){}
   const story=fmt==='story',W=1080,{arr,eq}=rankFor(s),list=arr.filter(o=>o.mp),top=list.slice(0,3),rows=list.slice(3);
-  const br=(groups.find(g=>g.id===(s.gid||gid))||grp()||{}).brand||{},bname=(br.name||'').trim(),line=(br.line||'').trim();
+  const br=(groups.find(g=>g.id===(s.gid||gid))||grp()||{}).brand||{},bname=(br.name||'').trim(),line=bname?brandLine(br):'';
   const BG=bname?'#10263B':'#123f8c',AC=bname?'#CDEB4B':'#d9f23a',DK=BG;
   const y0=story?150:80,headH=y0+(story?250:215),c1h=story?250:200,c23h=story?220:170,topH=top.length?(c1h+(top.length>1?c23h+24:0)+40):0,footH=line?130:100;
   const rowsTop=headH+topH+(rows.length?60:0);let H=story?1920:1350;
@@ -694,7 +683,7 @@ async function shareSheet(s){
   $('#sheet').innerHTML=`<div class="grab"></div><h4>مشاركة الترتيب</h4>
   <div class="seg two wide" style="margin:6px 0 8px">${[['post','بوست'],['story','ستوري']].map(([k,l])=>`<button data-shf="${k}" aria-pressed="${shFmt===k}">${l}</button>`).join('')}</div>
   <p>${canFile?'شارك الصورة مباشرة، أو انسخ النص.':'اضغط مطولاً على الصورة لحفظها أو مشاركتها.'}</p>
-  ${(()=>{const b=grp().brand||{};return shBrand||!b.name?`<form class="grp" id="brandf" style="margin-bottom:12px"><div class="rw"><span class="gr">الهوية أعلى الصورة</span><input class="tin" name="n" value="${esc(b.name||'')}" placeholder="مثلاً: نقطة" maxlength="24"></div><div class="rw" style="flex-wrap:wrap"><span class="gr">سطر أسفل الصورة</span><input class="tin" name="l" style="width:100%" value="${esc(b.line||'')}" placeholder="@الحساب · رقم التسجيل" maxlength="60"></div><div class="rw"><button class="lnk" style="width:100%">احفظ وحدّث الصورة</button></div></form>`:'<button class="lnk" id="shbrand" style="display:block;margin:0 auto 8px">تعديل الهوية</button>'})()}
+
   ${imgURL?`<img class="shimg${shFmt==='story'?' story':''}" src="${imgURL}" alt="صورة الترتيب">`:''}
   <div style="margin-top:12px">${canFile?'<button class="btn pri" id="shimg">مشاركة الصورة</button>':''}<button class="btn sec" id="shtxt">نسخ النص للواتساب</button><button class="btn sec" data-close="1">إغلاق</button></div>`;
   shareSheet.file=file;shareSheet.s=s;
@@ -704,44 +693,115 @@ function shareText(s){const {arr,eq}=rankFor(s);
   return `بادل سوشل · ${fmtDate(s.created)}\n${doneCount(s)} من ${total(s)} جولات · ${fmtLabel(s)}\n\n`+arr.filter(o=>o.mp).map((o,i)=>`${i+1}. ${ename(s,o)} — ${evalue(s,o,eq)} (${o.w} فوز${o.d?'، '+o.d+' تعادل':''}، ${o.l} خسارة)`).join('\n')}
 async function copyText(s){const t=shareText(s);try{await navigator.clipboard.writeText(t);closeSheet();toast('تم النسخ، الصقه في القروب')}catch(e){openSheet(`<h4>انسخ النص</h4><p>اضغط مطولاً على النص ثم «نسخ».</p><textarea readonly>${esc(t)}</textarea>`);setTimeout(()=>{const a=$('#sheet textarea');a&&a.select()},300)}}
 
-/* ---------- posts (announce / seats / winner) ---------- */
-const LPP='padel-posts';let ppT='announce',ppF='post',ppPhoto=null,ppURL=null,ppBlob=null,ppTm=null;
-function ppNextSat(){const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* ---------- organizer: posts & settings ---------- */
+const LPP='padel-posts';let ppT='announce',ppF='post',ppPhoto=null,ppURL=null,ppBlob=null,ppTm=null,orgPage=null,ppSid=null,ppPid=null,ppMi=0;
+const ymdOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function ppSats(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+(6-d.getDay()+7)%7);const out=[];for(let i=0;i<4;i++){out.push(ymdOf(d));d.setDate(d.getDate()+7)}return out}
+function ppNextSat(){return ppSats()[0]}
+const PP_START=['4:00','5:00','6:00','7:00','8:00','9:00'],PP_DUR=[[90,'ساعة ونص'],[120,'ساعتين']];
+function ppTime(st,dur){const [h,m]=st.split(':').map(Number),e=h*60+m+dur,eh=Math.floor(e/60),em=e%60;return `${h}:${String(m).padStart(2,'0')} – ${eh>12?eh-12:eh}:${String(em).padStart(2,'0')} مساءً`}
 function ppLoad(){let p={};try{p=JSON.parse(localStorage.getItem(LPP)||'{}')}catch(e){}
-  return Object.assign({title:'بطولة نقطة',date:ppNextSat(),time:'6:00 – 7:30 مساءً',venue:'رك بادل، الملاعب الخارجية',level:'C',fee:'50 ريال',prize:'100 ريال',prize2:'مشاركة مجانية في بطولة جاية',players:'8',fmt:'أمريكانو',left:'3',
-    wtitle:'',wdate:'',wname:'',wpts:'',w2:'',w3:'',brand:(groups.length&&(grp().brand||{}).name)||'نقطة',tag:'سوشل بادل',handle:'@NuqtaPadel',wa:'0543670178'},p)}
+  const P=Object.assign({title:'بطولة نقطة',date:ppNextSat(),tstart:'6:00',tdur:90,time:'6:00 – 7:30 مساءً',venue:'رك بادل، الملاعب الخارجية',level:'C',fee:'50 ريال',prize:'100 ريال',prize2:'مشاركة مجانية في بطولة جاية',players:'8',fmt:'أمريكانو',left:'3',
+    brand:'نقطة',tag:'سوشل بادل',handle:'@NuqtaPadel',wa:'0543670178'},p);
+  if(!P.date||P.date<ymdOf(new Date()))P.date=ppNextSat();return P}
 let PP=null;const ppSave=()=>{try{localStorage.setItem(LPP,JSON.stringify(PP))}catch(e){}};
-function ppPrefillWinner(){const T=sessions.filter(s=>s.done&&isT(s)).sort((a,b)=>b.created-a.created);const s=T[0];if(!s)return false;
-  const a=standings(s).arr.filter(o=>o.mp&&!o.out);if(!a[0])return false;
-  Object.assign(PP,{wtitle:s.name||'البطولة',wdate:fmtDate(s.created,{weekday:'long',day:'numeric',month:'long'}),wname:ename(s,a[0]),wpts:String(a[0].pts),w2:a[1]?ename(s,a[1]):'',w3:a[2]?ename(s,a[2]):''});ppSave();return true}
+/* one identity for every image: stored on the group (synced), falls back to the old posts settings */
+function ident(){const b=(groups.length&&grp().brand)||{},P=PP||(PP=ppLoad()),pick=(k,pk)=>b[k]!=null?b[k]:P[pk];
+  return{name:(b.name||P.brand||'نقطة').trim(),tag:(pick('tag','tag')||'').trim(),handle:(pick('handle','handle')||'').trim(),wa:(pick('wa','wa')||'').trim()}}
+function brandLine(b){if(b.line)return b.line.trim();const I=ident(),h=b.handle!=null?b.handle:I.handle,w=b.wa!=null?b.wa:I.wa;return [h,w?'واتساب '+w:''].filter(x=>x&&x.trim()).join(' · ')}
+const autoName=()=>`${ident().name} · ${fmtDate(Date.now(),{day:'numeric',month:'long'})}`;
 const ppDate=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);
   return{day:String(d.getDate()),month:d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{month:'long'}),wd:d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{weekday:'long'})}};
-async function ppImage(){
+const lastTour=()=>sessions.filter(s=>s.done&&isT(s)).sort((a,b)=>(b.finishedAt||b.created)-(a.finishedAt||a.created))[0];
+const postTour=()=>(ppSid&&sessions.find(s=>s.id===ppSid&&s.done&&isT(s)))||lastTour();
+const pn=(s,ri,id)=>{const sb=subOf(s,ri,id);return sb?sb.n:nm(s,id)};
+function closeMatches(s){const L=[];s.schedule.forEach((r,ri)=>r.m.forEach((m,mi)=>{const sc=s.scores[ri+'_'+mi];if(sc)L.push({ri,mi,m,sc,d:Math.abs(sc[0]-sc[1])})}));return L.sort((a,b)=>a.d-b.d||b.ri-a.ri||a.mi-b.mi)}
+function bestMate(s,id){let b=null;s.schedule.forEach((r,ri)=>r.m.forEach((m,mi)=>{const sc=s.scores[ri+'_'+mi];if(!sc||subOf(s,ri,id))return;const ti=m[0].includes(id)?0:m[1].includes(id)?1:-1;if(ti<0)return;
+  const my=sc[ti],ot=sc[1-ti],mate=m[ti].find(x=>x!==id);if(my<=ot)return;if(!b||my-ot>b.my-b.ot||(my-ot===b.my-b.ot&&ri>b.ri))b={mate:pn(s,ri,mate),my,ot,ri}}));return b}
+
+/* canvas drawing for every post type */
+async function drawPost(type,fmt,o={}){
   try{await Promise.all([document.fonts.load('700 40px "Thmanyah Sans"'),document.fonts.load('400 30px "Thmanyah Sans"')])}catch(e){}
-  const P=PP,story=ppF==='story',W=1080,H=story?1920:1350,INK='#10263B',SAND='#F6F1E7',LIME='#CDEB4B',sa=a=>`rgba(246,241,231,${a})`;
+  const P=PP||(PP=ppLoad()),I=ident(),s=o.s,story=fmt==='story',W=1080,INK='#10263B',SAND='#F6F1E7',LIME='#CDEB4B',sa=a=>`rgba(246,241,231,${a})`;
+  const X=92,R=W-X,CW=W-2*X,top=story?200:96,padB=story?200:84;
+  let H=story?1920:1350;
+  /* layouts that can grow taller than the format */
+  const PS_HEAD=274,PS_MIN=74,FS={title:50,row:58,rest:46,gap:28};
+  if(type==='psched'){const n=s.schedule.length,need=top+104+PS_HEAD+n*PS_MIN+80+padB+40;if(need>H)H=need}
+  if(type==='fsched'){let need=top+104+170;s.schedule.forEach(r=>{need+=FS.title+r.m.length*FS.row+(r.rest.length?FS.rest:0)+FS.gap});need+=padB+40;H=Math.max(1350,need)}
+  const bot=H-padB;
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  const F=(w,z)=>`${w} ${z}px "Thmanyah Sans", system-ui, sans-serif`,X=92,R=W-X,CW=W-2*X;
+  const F=(w,z)=>`${w} ${z}px "Thmanyah Sans", system-ui, sans-serif`;
   const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
   const fit=(t,maxW,z,mn,w)=>{g.font=F(w||700,z);while(z>mn&&g.measureText(t).width>maxW){z-=2;g.font=F(w||700,z)}return z};
-  const T=(t,x,y,{z=32,w=400,col=SAND,al='right',dir='rtl',max=0,min=18}={})=>{g.direction=dir;g.textAlign=al;g.fillStyle=col;if(max)fit(t,max,z,min,w);else g.font=F(w,z);g.fillText(t,x,y);return g.measureText(t).width};
+  const T=(t,x,y,{z=32,w=400,col=SAND,al='right',dir='rtl',max=0,min=18}={})=>{t=String(t);g.direction=dir;g.textAlign=al;g.fillStyle=col;if(max){fit(t,max,z,min,w);if(g.measureText(t).width>max){let u=t;while(u.length>1&&g.measureText(u+'…').width>max)u=u.slice(0,-1);t=u+'…'}}else g.font=F(w,z);g.fillText(t,x,y);return g.measureText(t).width};
+  const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
   g.fillStyle=INK;g.fillRect(0,0,W,H);
-  const photo=ppT==='winner'&&ppPhoto,ph=story?1000:680;
-  if(photo){const iw=photo.width,ih=photo.height,s=Math.max(W/iw,ph/ih),dw=iw*s,dh=ih*s;g.drawImage(photo,(W-dw)/2,(ph-dh)/2,dw,dh);
+  const photo=(type==='winner'||type==='photo')&&o.photo;
+  if(photo&&type==='photo'){const iw=photo.width,ih=photo.height,k=Math.max(W/iw,H/ih),dw=iw*k,dh=ih*k;g.drawImage(photo,(W-dw)/2,(H-dh)/2,dw,dh);
+    let gr=g.createLinearGradient(0,0,0,top+200);gr.addColorStop(0,'rgba(16,38,59,.8)');gr.addColorStop(1,'rgba(16,38,59,0)');g.fillStyle=gr;g.fillRect(0,0,W,top+200);
+    gr=g.createLinearGradient(0,H*.5,0,H);gr.addColorStop(0,'rgba(16,38,59,0)');gr.addColorStop(.6,'rgba(16,38,59,.85)');gr.addColorStop(1,INK);g.fillStyle=gr;g.fillRect(0,H*.5,W,H*.5)}
+  const ph=story?1000:680;
+  if(photo&&type==='winner'){const iw=photo.width,ih=photo.height,k=Math.max(W/iw,ph/ih),dw=iw*k,dh=ih*k;g.drawImage(photo,(W-dw)/2,(ph-dh)/2,dw,dh);
     let gr=g.createLinearGradient(0,ph*.45,0,ph);gr.addColorStop(0,'rgba(16,38,59,0)');gr.addColorStop(1,INK);g.fillStyle=gr;g.fillRect(0,0,W,ph);
     gr=g.createLinearGradient(0,0,0,260);gr.addColorStop(0,'rgba(16,38,59,.75)');gr.addColorStop(1,'rgba(16,38,59,0)');g.fillStyle=gr;g.fillRect(0,0,W,260)}
   g.strokeStyle=sa(.09);g.lineWidth=3;rr(40,40,W-80,H-80,40);g.stroke();
-  const top=story?200:96,bot=story?H-200:H-84;
-  // header
+  // header: logo + name + tag
   {const y=top,m=54,mx=R-m;g.strokeStyle=SAND;g.lineWidth=5;rr(mx+2.5,y+2.5,m-5,m-5,12);g.stroke();g.fillStyle=SAND;g.fillRect(mx+m/2-2.5,y,5,m);
-    g.fillStyle=INK;g.beginPath();g.arc(mx+m/2,y+m/2,15,0,7);g.fill();g.fillStyle=LIME;g.beginPath();g.arc(mx+m/2,y+m/2,10,0,7);g.fill();
-    T(P.brand||'نقطة',mx-16,y+42,{z:42,w:700});if(P.tag)T(P.tag,X,y+38,{z:24,w:400,col:sa(.6),al:'left'})}
-  T(P.handle||'',X,bot,{z:24,col:sa(.55),al:'left',dir:'ltr'});
-  // body blocks: [height, draw(y)]
+    dot(mx+m/2,y+m/2,15,INK);dot(mx+m/2,y+m/2,10,LIME);
+    const nw=T(I.name||'نقطة',mx-16,y+42,{z:42,w:700,max:CW*.55,min:28});if(I.tag)T(I.tag,X,y+38,{z:24,col:sa(.6),al:'left',max:Math.max(80,CW-m-16-nw-30),min:16})}
+  if(I.handle)T(I.handle,X,bot,{z:24,col:sa(.55),al:'left',dir:'ltr'});
+  const done=()=>new Promise(r=>photo?c.toBlob(r,'image/jpeg',.92):c.toBlob(r,'image/png'));
+  const kickAt=(t,y)=>T(t,R,y+32,{z:32,w:700,col:LIME,max:CW});
+
+  /* ---- schedule for one player ---- */
+  if(type==='psched'){const id=o.pid,n=s.schedule.length;let y=top+104;
+    let plays=0;const rows=s.schedule.map((r,ri)=>{const mi=r.m.findIndex(m=>m.some(t=>t.includes(id)));if(mi<0)return{ri,rest:true};plays++;const m=r.m[mi],ti=m[0].includes(id)?0:1;return{ri,mi,mate:pn(s,ri,m[ti].find(x=>x!==id)),op:m[1-ti].map(x=>pn(s,ri,x))}});
+    kickAt(s.name||'البطولة',y);y+=68;
+    T(nm(s,id),R,y+92,{z:96,w:700,max:CW,min:44});y+=120;
+    T(`${n} جولات · ${plays} مباريات${n-plays?` · ${n-plays===1?'راحة وحدة':n-plays===2?'راحتين':(n-plays)+' راحات'}`:''}`,R,y+36,{z:32,col:sa(.7),max:CW});y+=86;
+    const avail=bot-y-90,rh=Math.max(PS_MIN,Math.min(story?124:108,Math.floor(avail/n))),h=rh-10,f1=Math.min(40,Math.round(h*.37)),f2=Math.round(f1*.86),cr=Math.min(34,h*.36);
+    rows.forEach(x=>{if(x.rest){g.strokeStyle=sa(.22);g.lineWidth=2;g.setLineDash([10,8]);rr(X+1,y+1,CW-2,h-2,18);g.stroke();g.setLineDash([])}else{g.fillStyle=sa(.08);rr(X,y,CW,h,18);g.fill()}
+      const cx=R-22-cr;dot(cx,y+h/2,cr,x.rest?sa(.25):SAND);T(String(x.ri+1),cx,y+h/2+cr*.42,{z:Math.round(cr*1.15),w:700,col:INK,al:'center'});
+      const xr=cx-cr-22;
+      if(x.rest){T('راحة',xr,y+h/2+f1*.36,{z:f1,w:700,col:sa(.55)});}
+      else{const cw=T('ملعب '+(x.mi+1),X+24,y+h/2+f2*.36,{z:f2,w:700,col:LIME,al:'left'}),mw=xr-(X+24+cw+24);
+        T('معك '+x.mate,xr,y+h*.44,{z:f1,w:700,max:mw,min:16});T('ضد '+x.op.join(' و'),xr,y+h*.44+f1*1.12,{z:f2,col:sa(.75),max:mw,min:14})}
+      y+=rh});
+    T('بالتوفيق، نشوفك في الملعب',W/2,Math.min(bot-40,y+50),{z:30,col:sa(.65),al:'center'});
+    return await done()}
+
+  /* ---- full schedule for the group ---- */
+  if(type==='fsched'){let y=top+104;const n=s.players.length;
+    T(s.name||'البطولة',R,y+60,{z:64,w:700,max:CW,min:36});y+=84;
+    T(`جدول المباريات · ${n} لاعبين · ${s.schedule.length} جولات · ${s.points} نقطة`,R,y+34,{z:30,col:sa(.7),max:CW});y+=86;
+    const tagW=74,colW=Math.floor((CW-tagW-70)/2),xA=R-tagW,xB=xA-colW-70;
+    s.schedule.forEach((r,ri)=>{T('الجولة '+(ri+1),R,y+34,{z:34,w:700,col:LIME});y+=FS.title;
+      r.m.forEach((m,mi)=>{const h=FS.row-8;g.fillStyle=sa(mi%2?.05:.09);rr(X,y,CW,h,14);g.fill();const ty=y+h/2+11;
+        T('م'+(mi+1),R-18,ty,{z:26,w:700,col:sa(.55)});
+        T(m[0].map(id=>pn(s,ri,id)).join(' + '),xA,ty,{z:30,w:700,max:colW,min:16});
+        T('ضد',xA-colW-35,ty,{z:24,col:sa(.5),al:'center'});
+        T(m[1].map(id=>pn(s,ri,id)).join(' + '),xB,ty,{z:30,w:700,max:colW-10,min:16});y+=FS.row});
+      if(r.rest.length){T('راحة: '+r.rest.map(id=>nm(s,id)).join('، '),R-18,y+30,{z:26,col:sa(.6),max:CW-18,min:16});y+=FS.rest}
+      y+=FS.gap});
+    return await done()}
+
+  /* ---- group photo ---- */
+  if(type==='photo'){if(!photo){T('اختر صورة الشباب',W/2,H/2,{z:52,w:700,col:sa(.5),al:'center'});T('وتطلع بإطار '+(I.name||'نقطة'),W/2,H/2+64,{z:32,col:sa(.4),al:'center'})}
+    const n=s.players.length,dl=`${fmtDate(s.created,{weekday:'long',day:'numeric',month:'long'})} · ${n} لاعب`;
+    const y=bot-(story?250:200);dot(R-12,y-6,12,LIME);
+    T(s.name||'البطولة',R,y+(story?96:84),{z:story?96:84,w:700,max:CW,min:40});T(dl,R,y+(story?156:138),{z:34,col:sa(.85),max:CW});
+    return await done()}
+
+  /* ---- block layouts ---- */
   const B=[],box=(x,y,w,h,k,v)=>{g.fillStyle=sa(.07);rr(x,y,w,h,22);g.fill();T(k,x+w-28,y+40,{z:24,col:sa(.6)});T(v,x+w-28,y+h-26,{z:34,w:700,max:w-56,min:20})};
-  const dt=ppDate(P.date),reg=()=>{B.push([150,y=>{T('للتسجيل واتساب فقط',W/2,y+36,{z:30,col:sa(.7),al:'center'});T(P.wa||'',W/2,y+138,{z:96,w:700,col:LIME,al:'center',dir:'ltr'})}])};
+  const big=(x,y,w,h,k,v,sub,hl)=>{g.fillStyle=hl?LIME:sa(.07);rr(x,y,w,h,24);g.fill();const ink=hl?INK:SAND;T(k,x+w-28,y+44,{z:26,col:hl?'rgba(16,38,59,.7)':sa(.6),max:w-56});
+    const vz=Math.round(Math.min(h*.46,96)),vw=T(v,x+w-28,y+h-30,{z:vz,w:700,col:hl?INK:ink,max:w-56,min:30});if(sub)T(sub,x+w-28-vw-14,y+h-32,{z:28,col:hl?'rgba(16,38,59,.7)':sa(.6),max:Math.max(40,w-56-vw-14),min:16})};
+  const dt=ppDate(P.date),reg=()=>{if(I.wa)B.push([150,y=>{T('للتسجيل واتساب فقط',W/2,y+36,{z:30,col:sa(.7),al:'center'});T(I.wa,W/2,y+138,{z:96,w:700,col:LIME,al:'center',dir:'ltr',max:CW})}])};
   const dateBlk=()=>{if(!dt)return;B.push([story?240:220,y=>{const dw=T(dt.day,R,y+(story?220:200),{z:story?240:220,w:700,col:LIME});T(dt.month,R-dw-30,y+(story?120:110),{z:72,w:700});T(dt.wd,R-dw-30,y+(story?185:172),{z:44,col:sa(.7)})}])};
-  const kick=t=>B.push([40,y=>T(t,R,y+32,{z:32,w:700,col:LIME,max:CW})]);
-  if(ppT==='announce'){
+  const kick=t=>B.push([40,y=>kickAt(t,y)]);
+  const eqOf=x=>rankFor(x).eq,valOf=(x,ob)=>eqOf(x)?String(ob.pts):ob.avg.toFixed(1),unitOf=(x,ob)=>eqOf(x)?(ob.pts===1?'نقطة':'نقطة'):'معدل';
+  if(type==='announce'){
     kick(P.title||'البطولة القادمة');dateBlk();
     const fx=[['الوقت',P.time],['المكان',P.venue],['المستوى',P.level],['الرسوم',P.fee]].filter(x=>x[1]);
     const bw=(CW-16)/2,bh=story?130:116,rows=Math.ceil(fx.length/2);
@@ -749,61 +809,167 @@ async function ppImage(){
     if(P.prize)B.push([story?150:130,y=>{const two=!!P.prize2,w1=two?(CW-16)/2:CW,h=story?150:130;g.fillStyle=LIME;rr(R-w1,y,w1,h,22);g.fill();
       T('جائزة المركز الأول',R-28,y+44,{z:26,col:'rgba(16,38,59,.7)'});T(P.prize,R-28,y+h-30,{z:48,w:700,col:INK,max:w1-56});
       if(two){g.strokeStyle=sa(.3);g.lineWidth=3;rr(X+1.5,y+1.5,w1-3,h-3,22);g.stroke();T('المركز الثاني',X+w1-28,y+44,{z:26,col:sa(.6)});T(P.prize2,X+w1-28,y+h-34,{z:32,w:700,max:w1-56,min:18})}}]);
-    if(P.players||P.fmt)B.push([40,y=>T([P.players?P.players+' لاعبين فقط':'',P.fmt].filter(Boolean).join(' · '),W/2,y+34,{z:32,w:700,col:sa(.8),al:'center'})]);
+    if(P.players||P.fmt)B.push([40,y=>T([P.players?P.players+' لاعبين فقط':'',P.fmt].filter(Boolean).join(' · '),W/2,y+34,{z:32,w:700,col:sa(.8),al:'center',max:CW})]);
     reg();
-  }else if(ppT==='seats'){
+  }else if(type==='seats'){
     const n=Math.max(0,parseInt(P.left)||0),tot=Math.max(n,parseInt(P.players)||0);
     kick(P.title||'البطولة القادمة');
     B.push([story?470:380,y=>{if(n===0){T('اكتمل العدد',W/2,y+(story?260:220),{z:120,w:700,col:LIME,al:'center'});return}
       T('باقي',W/2,y+80,{z:64,w:700,al:'center'});T(String(n),W/2,y+(story?380:300),{z:story?300:240,w:700,col:LIME,al:'center'});T(n===1?'مقعد واحد بس':n===2?'مقعدين بس':n<=10?'مقاعد بس':'مقعد بس',W/2,y+(story?460:372),{z:48,w:700,al:'center'})}]);
-    if(tot&&tot<=24)B.push([60,y=>{const r=22,gap=16,per=Math.min(tot,12),rowsN=Math.ceil(tot/per);for(let i=0;i<tot;i++){const row=Math.floor(i/per),inRow=Math.min(per,tot-row*per),col=i%per,tw=inRow*2*r+(inRow-1)*gap,cx=W/2+tw/2-r-col*(2*r+gap),cy=y+r+row*(2*r+14);
+    if(tot&&tot<=24)B.push([tot>12?104:60,y=>{const r=22,gap=16,per=Math.min(tot,12);for(let i=0;i<tot;i++){const row=Math.floor(i/per),inRow=Math.min(per,tot-row*per),col=i%per,tw=inRow*2*r+(inRow-1)*gap,cx=W/2+tw/2-r-col*(2*r+gap),cy=y+r+row*(2*r+16);
       const free=i>=tot-n;g.beginPath();g.arc(cx,cy,r,0,7);if(free){g.strokeStyle=LIME;g.lineWidth=4;g.setLineDash([7,6]);g.stroke();g.setLineDash([])}else{g.fillStyle=sa(.85);g.fill()}}}]);
     const ln=[dt?dt.wd+' '+dt.day+' '+dt.month:'',P.time].filter(Boolean).join(' · ');
     if(ln||P.venue)B.push([100,y=>{if(ln)T(ln,W/2,y+40,{z:38,w:700,al:'center',max:CW});if(P.venue)T(P.venue,W/2,y+92,{z:30,col:sa(.7),al:'center',max:CW})}]);
     if(n>0)reg();
-  }else{
-    kick('بطل '+(P.wtitle||'البطولة'));
-    if(!photo)B.push([story?300:230,y=>{const r=story?140:105,cx=W/2,cy=y+r+10;g.fillStyle='rgba(205,235,75,.15)';g.beginPath();g.arc(cx,cy,r+26,0,7);g.fill();g.fillStyle=LIME;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();T('1',cx,cy+r*.36,{z:r*1.05,w:700,col:INK,al:'center'})}]);
-    B.push([story?150:130,y=>T(P.wname||'اسم البطل',R,y+(story?120:105),{z:story?120:104,w:700,max:CW,min:40})]);
-    if(P.wpts)B.push([50,y=>T(P.wpts+' نقطة'+(P.wdate?' · '+P.wdate:''),R,y+40,{z:36,col:sa(.8),max:CW})]);
-    else if(P.wdate)B.push([50,y=>T(P.wdate,R,y+40,{z:36,col:sa(.8)})]);
-    const rest=[[2,P.w2],[3,P.w3]].filter(x=>x[1]);
+  }else if(type==='winner'){
+    const a=standings(s).arr.filter(x=>x.mp&&!x.out),w=a[0]||{pts:0,avg:0},wdate=fmtDate(s.created,{weekday:'long',day:'numeric',month:'long'});
+    kick('بطل '+(s.name||'البطولة'));
+    if(!photo)B.push([story?300:230,y=>{const r=story?140:105,cx=W/2,cy=y+r+10;dot(cx,cy,r+26,'rgba(205,235,75,.15)');dot(cx,cy,r,LIME);T('1',cx,cy+r*.36,{z:r*1.05,w:700,col:INK,al:'center'})}]);
+    B.push([story?150:130,y=>T(a[0]?ename(s,a[0]):'—',R,y+(story?120:105),{z:story?120:104,w:700,max:CW,min:40})]);
+    B.push([50,y=>T(`${valOf(s,w)} ${unitOf(s,w)} · ${wdate}`,R,y+40,{z:36,col:sa(.8),max:CW})]);
+    const rest=[[2,a[1]],[3,a[2]]].filter(x=>x[1]).map(([k,v])=>[k,ename(s,v)]);
     if(rest.length)B.push([110,y=>{const bw=rest.length>1?(CW-16)/2:CW;rest.forEach(([k,v],i)=>{const x=R-bw-i*(bw+16);g.fillStyle=sa(i?.07:.12);rr(x,y,bw,110,22);g.fill();
-      g.fillStyle=SAND;g.beginPath();g.arc(x+bw-58,y+55,30,0,7);g.fill();T(String(k),x+bw-58,y+67,{z:34,w:700,col:INK,al:'center'});T(v,x+bw-104,y+68,{z:36,w:700,max:bw-140,min:18})})}]);
+      dot(x+bw-58,y+55,30,SAND);T(String(k),x+bw-58,y+67,{z:34,w:700,col:INK,al:'center'});T(v,x+bw-104,y+68,{z:36,w:700,max:bw-140,min:18})})}]);
     B.push([44,y=>T('مبروك للبطل، وشكراً لكل اللاعبين',W/2,y+34,{z:30,col:sa(.65),al:'center'})]);
+  }else if(type==='card'){
+    const {arr}=standings(s),L=arr.filter(x=>x.mp),i=L.findIndex(x=>x.id===o.pid),ob=L[i]||{pts:0,avg:0,w:0,mp:0},rk=i+1,bm=bestMate(s,o.pid);
+    kick(s.name||'البطولة');
+    B.push([story?130:116,y=>T(nm(s,o.pid),R,y+(story?108:96),{z:story?108:96,w:700,max:CW,min:40})]);
+    const bh=story?200:176,bw=(CW-32)/3;
+    B.push([bh,y=>{big(R-bw,y,bw,bh,'المركز',ob.out?'—':String(rk),ob.out?'انسحب':'من '+L.length,rk<=3&&!ob.out);
+      big(R-2*bw-16,y,bw,bh,'النقاط',valOf(s,ob),eqOf(s)?'':'معدل');big(X,y,bw,bh,'الفوز',String(ob.w),'من '+ob.mp)}]);
+    if(bm)B.push([story?160:144,y=>{const h=story?160:144;g.fillStyle=sa(.07);rr(X,y,CW,h,24);g.fill();T('أفضل شريك',R-28,y+44,{z:26,col:sa(.6)});
+      const sw=T(`${bm.my}–${bm.ot}`,X+28,y+h-34,{z:60,w:700,col:LIME,al:'left',dir:'ltr'});T('الجولة '+(bm.ri+1),X+28,y+44,{z:24,col:sa(.55),al:'left'});
+      T(bm.mate,R-28,y+h-34,{z:52,w:700,max:CW-56-sw-30,min:24})}]);
+    B.push([44,y=>T('شكراً على مشاركتك، نشوفك في الجاية',W/2,y+34,{z:30,col:sa(.65),al:'center',max:CW})]);
+  }else if(type==='match'){
+    const M=closeMatches(s)[o.mi||0];
+    kick('مباراة البطولة');
+    if(M){B.push([50,y=>T(`${s.name||'البطولة'} · الجولة ${M.ri+1} · ملعب ${M.mi+1}`,R,y+36,{z:34,col:sa(.75),max:CW})]);
+      const hh=story?600:460,cw=(CW-90)/2;
+      B.push([hh,y=>{[0,1].forEach(t=>{const x=t===0?R-cw:X,win=M.sc[t]>M.sc[1-t],ink=win?INK:SAND;g.fillStyle=win?LIME:sa(.08);rr(x,y,cw,hh,30);g.fill();
+        M.m[t].forEach((id,j)=>T(pn(s,M.ri,id),x+cw/2,y+(story?96:82)+j*(story?76:66),{z:story?54:48,w:700,col:ink,al:'center',max:cw-48,min:22}));
+        T(String(M.sc[t]),x+cw/2,y+hh-(story?80:60),{z:story?240:200,w:700,col:win?INK:sa(.8),al:'center'})});
+        T('ضد',W/2,y+hh/2+12,{z:34,col:sa(.55),al:'center'})}]);
+      B.push([60,y=>T(M.d===0?'تعادل':`الفارق ${M.d===1?'نقطة وحدة':M.d===2?'نقطتين':M.d+' نقاط'} بس`,W/2,y+44,{z:44,w:700,col:LIME,al:'center'})]);
+    }else B.push([60,y=>T('ما فيه نتايج مسجلة',W/2,y+44,{z:44,col:sa(.6),al:'center'})]);
+  }else if(type==='nums'){
+    const {arr}=standings(s),L=arr.filter(x=>x.mp),w=L.filter(x=>!x.out)[0],M=closeMatches(s),ptsAll=M.reduce((a,x)=>a+x.sc[0]+x.sc[1],0);
+    kick(s.name||'البطولة');
+    B.push([50,y=>T(fmtDate(s.created,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),R,y+38,{z:36,col:sa(.8),max:CW})]);
+    const bh=story?210:170,bw=(CW-16)/2;
+    B.push([bh*2+16,y=>{[['لاعب',s.players.length],['مباراة',M.length],['جولات',doneCount(s)],['نقطة انلعبت',ptsAll]].forEach(([k,v],i)=>big(i%2?X:X+bw+16,y+Math.floor(i/2)*(bh+16),bw,bh,k,String(v)))}]);
+    if(M[0])B.push([story?170:150,y=>{const h=story?170:150,m=M[0];g.fillStyle=sa(.07);rr(X,y,CW,h,24);g.fill();T('أقرب مباراة',R-28,y+44,{z:26,col:sa(.6)});
+      const sw=T(`${Math.max(...m.sc)}–${Math.min(...m.sc)}`,X+28,y+h/2+30,{z:72,w:700,col:LIME,al:'left',dir:'ltr'}),mw=CW-56-sw-30;
+      T(m.m[0].map(id=>pn(s,m.ri,id)).join(' + '),R-28,y+(story?98:88),{z:32,w:700,max:mw,min:16});T('ضد '+m.m[1].map(id=>pn(s,m.ri,id)).join(' + '),R-28,y+(story?142:128),{z:32,w:700,max:mw,min:16})}]);
+    if(w)B.push([story?160:140,y=>{const h=story?160:140;g.fillStyle=LIME;rr(X,y,CW,h,24);g.fill();T('البطل',R-28,y+44,{z:26,col:'rgba(16,38,59,.7)'});
+      const vw=T(`${valOf(s,w)} ${unitOf(s,w)}`,X+28,y+h-36,{z:44,w:700,col:INK,al:'left'});T(ename(s,w),R-28,y+h-34,{z:56,w:700,col:INK,max:CW-56-vw-30,min:24})}]);
   }
   const y0=top+54,y1=bot-40,sum=B.reduce((a,b)=>a+b[0],0),gap=Math.max(16,Math.min(story?110:80,(y1-y0-sum)/(B.length+1)));
-  let y=y0+Math.max(gap,(y1-y0-sum-gap*(B.length-1))/2);if(photo){y=ph-(story?70:60);const g2=Math.max(16,Math.min(40,(y1-y-sum)/B.length));B.forEach(([h,d])=>{d(y);y+=h+g2});return await new Promise(r=>c.toBlob(r,'image/png'))}B.forEach(([h,d])=>{d(y);y+=h+gap});
-  return await new Promise(r=>c.toBlob(r,'image/png'));
+  let y=y0+Math.max(gap,(y1-y0-sum-gap*(B.length-1))/2);
+  if(photo&&type==='winner'){y=ph-(story?70:60);const g2=Math.max(16,Math.min(40,(y1-y-sum)/Math.max(1,B.length-1)));B.forEach(([h,d])=>{d(y);y+=h+g2});return await done()}
+  B.forEach(([h,d])=>{d(y);y+=h+gap});
+  return await done();
 }
-const PPF={announce:[['title','العنوان'],['date','التاريخ','date'],['time','الوقت'],['venue','المكان'],['level','المستوى'],['fee','الرسوم'],['prize','جائزة الأول'],['prize2','جائزة الثاني (اختياري)'],['players','عدد اللاعبين','num'],['fmt','النظام']],
-  seats:[['title','العنوان'],['left','المقاعد الباقية','num'],['players','عدد اللاعبين','num'],['date','التاريخ','date'],['time','الوقت'],['venue','المكان']],
-  winner:[['wname','اسم البطل'],['wpts','نقاطه','num'],['wtitle','اسم البطولة'],['wdate','التاريخ'],['w2','الثاني (اختياري)'],['w3','الثالث (اختياري)']]};
-function ppSheet(){PP=PP||ppLoad();
-  const fl=(k,l,t)=>`<label class="rw" style="flex-wrap:wrap"><span class="gr">${l}</span><input class="tin" data-ppk="${k}" ${t==='date'?'type="date"':t==='num'?'inputmode="numeric"':''} style="width:${t==='num'?'90px':'58%'}" value="${esc(PP[k]||'')}" enterkeyhint="done"></label>`;
-  openSheet(`<h4>منشورات</h4>
-  <div class="seg wide" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 8px">${[['announce','إعلان بطولة'],['seats','باقي مقاعد'],['winner','الفائز']].map(([k,l])=>`<button data-ppt="${k}" aria-pressed="${ppT===k}">${l}</button>`).join('')}</div>
-  <div class="seg two wide" style="margin:0 0 10px">${[['post','بوست'],['story','ستوري']].map(([k,l])=>`<button data-ppf="${k}" aria-pressed="${ppF===k}">${l}</button>`).join('')}</div>
-  <img class="shimg" id="ppimg" alt="المنشور" style="max-height:46vh;object-fit:contain;background:#10263B">
-  <div class="two" style="margin-top:10px"><button class="btn pri" id="ppshare">مشاركة / حفظ</button><button class="btn sec" data-close="1">إغلاق</button></div>
-  ${ppT==='winner'?`<div class="two" style="margin-top:10px"><label class="btn sec" style="cursor:pointer">${ppPhoto?'تغيير الصورة':'إضافة صورة'}<input type="file" id="ppphoto" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>${ppPhoto?'<button class="btn sec" id="ppnophoto">بدون صورة</button>':'<button class="btn sec" id="ppfill">من آخر بطولة</button>'}</div>`:''}
-  <div class="grp" style="margin-top:12px">${PPF[ppT].map(x=>fl(...x)).join('')}</div>
-  <details style="margin-top:10px"><summary class="sm" style="padding:6px 4px">الثوابت (الاسم، الحساب، الرقم)</summary><div class="grp">${fl('brand','الاسم')}${fl('tag','السطر الجانبي')}${fl('handle','الحساب')}${fl('wa','رقم الواتساب')}</div></details>`);
-  ppDraw();
-}
-async function ppDraw(){let b=null;try{b=await ppImage()}catch(e){}ppBlob=b;if(ppURL)URL.revokeObjectURL(ppURL);ppURL=b?URL.createObjectURL(b):null;const im=$('#ppimg');if(im&&ppURL)im.src=ppURL}
-async function ppShare(){if(!ppBlob)return;const name=`nuqta-${ppT}-${ppF}.png`,file=new File([ppBlob],name,{type:'image/png'});
+async function shareBlob(b,name){if(!b)return;if(b.type==='image/jpeg')name=name.replace(/\.png$/,'.jpg');const file=new File([b],name,{type:b.type||'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(ppBlob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('انحفظت الصورة')}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id==='posts'){ppSheet();return}
-  if(d.ppt){ppT=d.ppt;PP=PP||ppLoad();if(ppT==='winner'&&!PP.wname)ppPrefillWinner();ppSheet();return}
-  if(d.ppf){ppF=d.ppf;document.querySelectorAll('[data-ppf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ppf===ppF));ppDraw();return}
-  if(b.id==='ppshare'){ppShare();return}
-  if(b.id==='ppfill'){if(ppPrefillWinner())ppSheet();else toast('ما فيه بطولة منتهية بعد');return}
-  if(b.id==='ppnophoto'){ppPhoto=null;ppSheet();return}});
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ppk;if(!k)return;PP[k]=e.target.value;ppSave();clearTimeout(ppTm);ppTm=setTimeout(ppDraw,250)});
-document.addEventListener('change',e=>{if(e.target.id!=='ppphoto')return;const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{ppPhoto=im;ppSheet()};im.onerror=()=>toast('ما قدرت أفتح الصورة');im.src=u});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('انحفظت الصورة')}
+async function imgSheet(title,mk,name,back){openSheet(`<h4>${esc(title)}</h4><p>جاري تجهيز الصورة…</p><div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`);
+  let b=null;try{b=await mk()}catch(e){console.error(e)}if(!$('#sheetbg').classList.contains('on'))return;
+  if(!b){$('#sheet').innerHTML=`<div class="grab"></div><h4>${esc(title)}</h4><p>ما قدرت أجهز الصورة.</p><button class="btn sec" data-close="1">إغلاق</button>`;return}
+  if(imgSheet.url)URL.revokeObjectURL(imgSheet.url);imgSheet.url=URL.createObjectURL(b);imgSheet.blob=b;imgSheet.name=name;
+  $('#sheet').innerHTML=`<div class="grab"></div><h4>${esc(title)}</h4><p>شاركها في الواتساب أو احفظها.</p><div class="ppv sm2"><img class="shimg" src="${imgSheet.url}" alt="${esc(title)}"></div>
+  <div style="margin-top:12px"><button class="btn pri" id="imgshare">مشاركة / حفظ</button>${back?'<button class="btn sec" id="imgback">رجوع</button>':''}<button class="btn sec" data-close="1">إغلاق</button></div>`}
+
+/* ---------- the المنظّم tab ---------- */
+const AFTER=['winner','card','match','nums','photo'],PPN={announce:'إعلان بطولة',seats:'باقي مقاعد',winner:'الفائز',card:'بطاقة اللاعب',match:'مباراة البطولة',nums:'البطولة بالأرقام',photo:'صورة جماعية'};
+function rOrg(){if(orgPage)return ppPage();
+  const lt=postTour(),fin=lt&&(lt.finishedAt||lt.created),recent=lt&&(ppSid===lt.id||Date.now()-fin<36*3600e3),at=active(),sch=at&&isT(at)?at:null,I=ident();
+  const row=(k,l,sub,dis)=>`<button class="rw orow" data-org="${k}" ${dis?'disabled':''}><span class="gr">${l}${sub?`<div class="sm">${sub}</div>`:''}</span><span class="chev">‹</span></button>`;
+  const before=`<div class="sh"><span>قبل البطولة</span></div><div class="grp">${row('announce','إعلان بطولة','التاريخ والوقت والمكان بالضغط')}${row('seats','باقي مقاعد')}${row('sched','جدول المباريات',sch?'صورة لكل لاعب، وصورة كاملة للقروب':'يشتغل بعد ما تولّد جدول البطولة من «اللعب»',!sch)}</div>`;
+  const after=`<div class="sh"><span>بعد البطولة${lt?' · '+esc(lt.name||'بطولة'):''}</span>${lt&&sessions.filter(s=>s.done&&isT(s)).length>1?'<button data-org="pick">بطولة ثانية</button>':''}</div>`+(lt?`<div class="grp">${row('winner','الفائز')}${row('card','بطاقة كل لاعب','ستوري باسمه ومركزه ونقاطه')}${row('match','مباراة البطولة','أقرب مباراة صارت')}${row('nums','البطولة بالأرقام')}${row('photo','صورة جماعية','صورتكم بإطار '+esc(I.name))}</div>`:'<div class="grp"><div class="pend">تظهر هنا بعد ما تنهي أول بطولة، وتتعبى تلقائياً من نتايجها.</div></div>');
+  const set=`<div class="sh"><span>الإعدادات</span></div><div class="grp">${row('ident','الهوية',[I.name,I.handle,I.wa].filter(Boolean).map(x=>'<bdi>'+esc(x)+'</bdi>').join(' · '))}${row('roster','اللاعبون',`${roster.length} لاعب في ${esc(grp().name)}`)}${row('groups','الجماعات',`${groups.length} ${groups.length===1?'جماعة':'جماعات'}`)}</div>
+  ${db?'':`<div class="sh"><span>نسخة احتياطية</span></div><div class="grp">
+   <div class="rw"><button class="lnk" id="backup">تنزيل نسخة</button><span class="gr sm" style="text-align:end">${(()=>{let lb=0;try{lb=+localStorage.getItem(LB)||0}catch(e){}return lb?'آخر نسخة: '+fmtDate(lb,{day:'numeric',month:'long'}):'ما فيه نسخة بعد'})()}</span></div>
+   <label class="rw" style="cursor:pointer"><span class="lnk" style="display:flex;align-items:center">استرجاع نسخة</span><input type="file" id="restore" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+   <p class="foot">البيانات محفوظة على هذا الجهاز بس. خذ نسخة كل فترة، وقبل ما تغيّر الجوال.</p>`}`;
+  $('#v-org').innerHTML=(recent?after+before:before+after)+set}
+function ppPage(){const t=orgPage,s=postTour();ppT=t;if(AFTER.includes(t)&&!s){orgPage=null;return rOrg()}
+  $('#v-org').innerHTML=`<button class="back" data-orgback="1">‹ المنظّم</button>
+  <div class="sh"><span>${PPN[t]}${AFTER.includes(t)?' · '+esc(s.name||'بطولة'):''}</span></div>
+  <div class="ppv"><img class="shimg" id="ppimg" alt="${PPN[t]}"></div>
+  <div style="margin-top:12px"><button class="btn pri" id="ppshare">مشاركة / حفظ</button></div>
+  <div id="ppctl"></div>`;
+  ppCtl();ppDraw()}
+function ppCtl(){const el=$('#ppctl');if(!el)return;const t=orgPage,P=PP||(PP=ppLoad()),s=postTour();
+  const chips=(lab,k,opts)=>`<div class="ppg"><div class="ppl">${lab}</div><div class="pchips">${opts.map(([v,l])=>`<button dir="auto" data-ppc="${k}" data-v="${esc(v)}" aria-pressed="${String(P[k])===String(v)}">${esc(l)}</button>`).join('')}</div></div>`;
+  const sat=ppSats().map(v=>{const d=ppDate(v);return[v,`${d.day} ${d.month}`]}),pl=[8,10,12,14,16,18,20].map(n=>[String(n),String(n)]);
+  const when=chips('السبت','date',sat)+chips('البداية','tstart',PP_START.map(x=>[x,x]))+chips('المدة','tdur',PP_DUR)+chips('المكان','venue',[['رك بادل، الملاعب الخارجية','رك خارجي'],['رك بادل، الملاعب الداخلية','رك داخلي'],['ألترا بادل','ألترا'],['G بادل','G']]);
+  const fl=(k,l)=>`<label class="rw" style="flex-wrap:wrap"><span class="gr">${l}</span><input class="tin" data-ppk="${k}" style="width:62%" value="${esc(P[k]||'')}" enterkeyhint="done"></label>`;
+  const fmtSeg=`<div class="seg two wide" style="margin:14px 0 4px">${[['post','بوست'],['story','ستوري']].map(([k,l])=>`<button data-ppf="${k}" aria-pressed="${ppF===k}">${l}</button>`).join('')}</div>`;
+  const photoBtns=()=>`<div class="two" style="margin-top:12px"><label class="btn sec" style="cursor:pointer;margin:0">${ppPhoto?'تغيير الصورة':'اختر صورة'}<input type="file" id="ppphoto" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>${ppPhoto?'<button class="btn sec" id="ppnophoto">بدون صورة</button>':''}</div>`;
+  let h=fmtSeg;
+  if(t==='announce')h+=`<div class="grp ppbox">${when}${chips('عدد اللاعبين','players',pl)}${chips('المستوى','level',[['C','C'],['C+','C+'],['B','B'],['مفتوح','مفتوح']])}${chips('الرسوم','fee',[['50 ريال','50'],['75 ريال','75'],['100 ريال','100']])}${chips('جائزة الأول','prize',[['100 ريال','100'],['150 ريال','150'],['200 ريال','200'],['300 ريال','300']])}${chips('الثاني','prize2',[['مشاركة مجانية في بطولة جاية','مشاركة مجانية'],['','بدون']])}${chips('النظام','fmt',[['أمريكانو','أمريكانو'],['مكسيكانو','مكسيكانو']])}</div>
+    <details class="ppmore"><summary>تعديل النصوص (اختياري)</summary><div class="grp">${fl('title','العنوان')}${fl('venue','المكان')}${fl('time','الوقت')}${fl('prize','جائزة الأول')}</div></details>`;
+  else if(t==='seats'){const n=parseInt(P.left)||0,tot=parseInt(P.players)||0;h+=`<div class="grp ppbox"><div class="rw"><span class="gr">المقاعد الباقية</span><div class="stp"><b>${n}</b><div class="pill"><button data-ppn="-1" aria-label="أقل" ${n<=0?'disabled':''}>−</button><button data-ppn="1" aria-label="أكثر" ${n>=tot?'disabled':''}>+</button></div></div></div>${chips('عدد اللاعبين','players',pl)}${when}</div>
+    <details class="ppmore"><summary>تعديل النصوص (اختياري)</summary><div class="grp">${fl('title','العنوان')}${fl('venue','المكان')}${fl('time','الوقت')}</div></details>`}
+  else if(t==='winner')h+=photoBtns()+'<p class="foot">الاسم والنقاط والمراكز من نتايج البطولة. الصورة اختيارية.</p>';
+  else if(t==='photo')h+=photoBtns()+'<p class="foot">اسم البطولة والتاريخ وعدد اللاعبين يتحطون تلقائياً.</p>';
+  else if(t==='card'){const L=standings(s).arr.filter(x=>x.mp);if(!ppPid||!L.find(x=>x.id===ppPid))ppPid=L[0]&&L[0].id;
+    h+=`<div class="ppl" style="margin:14px 4px 8px">اختر اللاعب</div><div class="pchips">${L.map((x,i)=>`<button data-ppp="${esc(x.id)}" aria-pressed="${ppPid===x.id}">${i+1}. ${esc(nm(s,x.id))}</button>`).join('')}</div><p class="foot">أرسل لكل لاعب بطاقته، وخله ينشرها في ستوريه.</p>`}
+  else if(t==='match'){const M=closeMatches(s).slice(0,5);if(ppMi>=M.length)ppMi=0;
+    h+=M.length>1?`<div class="ppl" style="margin:14px 4px 8px">أقرب المباريات</div><div class="pchips">${M.map((m,i)=>`<button data-ppm="${i}" aria-pressed="${ppMi===i}">ج${m.ri+1} · م${m.mi+1} · <span dir="ltr">${m.sc[0]}–${m.sc[1]}</span></button>`).join('')}</div>`:''}
+  el.innerHTML=h}
+let ppSeq=0;
+async function ppDraw(){const t=orgPage;if(!t)return;const s=postTour(),q=++ppSeq;let b=null;
+  try{b=await drawPost(t,ppF,{s,pid:ppPid,mi:ppMi,photo:ppPhoto})}catch(e){console.error(e)}
+  if(orgPage!==t||q!==ppSeq)return;ppBlob=b;if(ppURL)URL.revokeObjectURL(ppURL);ppURL=b?URL.createObjectURL(b):null;const im=$('#ppimg');if(im&&ppURL)im.src=ppURL}
+const ppRedraw=()=>{clearTimeout(ppTm);ppTm=setTimeout(ppDraw,120)};
+function identSheet(){const I=ident();
+  openSheet(`<h4>الهوية</h4><p>تظهر في صورة الترتيب وكل المنشورات.</p>
+  <form class="grp" id="identf"><label class="rw"><span class="gr">الاسم</span><input class="tin" name="name" value="${esc(I.name)}" maxlength="24"></label>
+  <label class="rw"><span class="gr">السطر الجانبي</span><input class="tin" name="tag" value="${esc(I.tag)}" maxlength="24"></label>
+  <label class="rw"><span class="gr">الحساب</span><input class="tin" name="handle" dir="ltr" value="${esc(I.handle)}" maxlength="30"></label>
+  <label class="rw"><span class="gr">رقم الواتساب</span><input class="tin" name="wa" dir="ltr" inputmode="tel" value="${esc(I.wa)}" maxlength="20"></label>
+  <div class="rw"><button class="btn pri" style="margin:4px 0">حفظ</button></div></form>
+  <div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
+function rosterSheet(){
+  openSheet(`<h4>اللاعبون · ${esc(grp().name)}</h4><p>تقدر تضيف لاعب كمان من «اللعب» وقت التجهيز.</p><div data-roster="1"></div>
+  <form class="grp" id="addf"><div class="rw"><input id="newn" placeholder="اسم لاعب جديد" maxlength="30" enterkeyhint="done" style="flex:1;border:0;background:none;font-size:17px;min-height:34px;outline:none"><button class="lnk">أضف</button></div></form>
+  <div class="grp" style="margin-top:12px">${roster.map(p=>`<div class="rw" data-row="${esc(p.id)}"><span class="gr"><button class="nmb" style="font-weight:400" data-prof="${esc(p.id)}">${esc(p.name)}</button></span><button class="lnk" data-ren="${esc(p.id)}">تعديل</button><button class="lnk" style="color:var(--red)" data-del="${esc(p.id)}">حذف</button></div>`).join('')||'<div class="rw mute">ما فيه لاعبين.</div>'}</div>
+  <p class="foot">اضغط على اسم اللاعب لملفه وإحصائياته.</p>
+  <div style="margin-top:12px"><button class="btn sec" data-close="1">تم</button></div>`)}
+function tourPickSheet(){const L=sessions.filter(s=>s.done&&isT(s)).sort((a,b)=>(b.finishedAt||b.created)-(a.finishedAt||a.created)),cur=postTour();
+  openSheet(`<h4>اختر البطولة</h4><div class="grp">${L.map(s=>`<button class="rw orow" data-psid="${esc(s.id)}"><span class="gr"><b>${esc(s.name||'بطولة')}</b><div class="sm">${fmtDate(s.created,{weekday:'long',day:'numeric',month:'long'})} · ${s.players.length} لاعبين</div></span>${cur&&cur.id===s.id?'<span class="ok">✓</span>':''}</button>`).join('')}</div>
+  <div style="margin-top:12px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
+function menuSheet(){const s=active();if(!s)return;const T=isT(s),dc=doneCount(s),f=fmtOf(s);
+  openSheet(`<h4>${T?esc(s.name||'البطولة'):'خيارات الجلسة'}</h4><p>${dc} من ${total(s)} جولات</p><div class="grp">
+  <button class="rw orow" id="sset"><span class="gr">إعدادات الجلسة<div class="sm">${f.count==='pts'?s.points+' نقطة · ':''}${total(s)} جولات</div></span><span class="chev">‹</span></button>
+  ${T?'<button class="rw orow" id="pmsg"><span class="gr">رسائل وجداول اللاعبين<div class="sm">نص أو صورة لكل لاعب، وصورة كاملة للقروب</div></span><span class="chev">‹</span></button>':''}</div>
+  ${dc===0?`<button class="btn dng" id="cancel" style="margin-top:14px">إلغاء ${T?'البطولة':'الجلسة'}</button>`:''}
+  <div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='smenu'){menuSheet();return}
+  if(d.org){const k=d.org;if(k==='sched'){const s=active();if(s&&isT(s)){pmSel=null;msgSheet()}return}if(k==='ident'){identSheet();return}if(k==='roster'){rosterSheet();return}if(k==='groups'){groupSheet();return}if(k==='pick'){tourPickSheet();return}
+    orgPage=k;ppF=k==='card'?'story':'post';if(k==='match')ppMi=0;render();window.scrollTo(0,0);return}
+  if(d.psid){ppSid=d.psid;ppPid=null;ppMi=0;closeSheet();render();return}
+  if(d.tposts){ppSid=d.tposts;ppPid=null;ppMi=0;orgPage=null;tab='org';render();window.scrollTo(0,0);return}
+  if(d.orgback){orgPage=null;render();window.scrollTo(0,0);return}
+  if(d.ppc){PP=PP||ppLoad();const k=d.ppc;PP[k]=k==='tdur'?+d.v:d.v;if(k==='tstart'||k==='tdur')PP.time=ppTime(PP.tstart||'6:00',+PP.tdur||90);if(k==='players'&&(parseInt(PP.left)||0)>+d.v)PP.left=d.v;ppSave();ppCtl();ppRedraw();return}
+  if(d.ppn){PP=PP||ppLoad();const tot=parseInt(PP.players)||0;PP.left=String(Math.max(0,Math.min(tot,(parseInt(PP.left)||0)+ +d.ppn)));ppSave();ppCtl();ppRedraw();return}
+  if(d.ppf){ppF=d.ppf;ppCtl();ppDraw();return}
+  if(d.ppp){ppPid=d.ppp;ppCtl();ppDraw();return}
+  if(d.ppm!=null){ppMi=+d.ppm;ppCtl();ppDraw();return}
+  if(b.id==='ppshare'){if(ppT==='photo'&&!ppPhoto){toast('اختر الصورة أول');return}shareBlob(ppBlob,`nuqta-${ppT}-${ppF}.png`);return}
+  if(b.id==='ppnophoto'){ppPhoto=null;ppCtl();ppDraw();return}
+  if(b.id==='imgshare'){shareBlob(imgSheet.blob,imgSheet.name);return}
+  if(b.id==='imgback'){msgSheet();return}
+  if(b.id==='pmimg'){const s=active()||sessions.find(isT),id=pmSel;imgSheet('جدول '+nm(s,id),()=>drawPost('psched','story',{s,pid:id}),`nuqta-schedule-${id}.png`,true);return}
+  if(b.id==='pmfull'){const s=active()||sessions.find(isT);imgSheet('جدول البطولة كامل',()=>drawPost('fsched','post',{s}),'nuqta-schedule.png',true);return}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ppk;if(!k)return;PP=PP||ppLoad();PP[k]=e.target.value;ppSave();ppRedraw()});
+document.addEventListener('change',e=>{if(e.target.id!=='ppphoto')return;const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{ppPhoto=im;ppCtl();ppDraw()};im.onerror=()=>toast('ما قدرت أفتح الصورة');im.src=u});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='identf')return;e.preventDefault();const g=grp(),v=k=>f[k].value.trim();
+  g.brand=Object.assign({},g.brand||{},{name:v('name'),tag:v('tag'),handle:v('handle'),wa:v('wa'),line:''});f.querySelectorAll('input').forEach(i=>i.blur());await saveGroups();closeSheet();render();toast('انحفظت الهوية')});
 
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetbg').classList.add('on');$('#toast').classList.remove('on','act')}
@@ -872,10 +1038,11 @@ function pmText(s,id){const L=[],cnt={},mates=new Set();
   const two=Object.keys(cnt).filter(x=>cnt[x]>1).map(x=>nm(s,x));
   return `هلا ${nm(s,id)} 👋 هذا جدولك في ${s.name||'البطولة'}:\n\n${L.join('\n\n')}\n\nبتلعب مع ${mates.size} شركاء مختلفين${two.length?`، وبتواجه ${two.join(' و')} مرتين`:''}.\nبالتوفيق 🎾`}
 function msgSheet(){const s=active()||sessions.find(isT);if(!s)return;const ids=s.players.slice().sort((a,b)=>nm(s,a).localeCompare(nm(s,b),'ar'));if(!pmSel||!ids.includes(pmSel))pmSel=ids[0];
-  openSheet(`<h4>رسائل اللاعبين</h4><p>كل لاعب يعرف شركاءه وخصومه. اختر اللاعب وانسخ رسالته.</p>
+  openSheet(`<h4>رسائل وجداول اللاعبين</h4><p>اختر اللاعب، وأرسل له رسالته نص أو صورة.</p>
   <div class="pchips">${ids.map(id=>`<button data-pm="${esc(id)}" aria-pressed="${pmSel===id}">${esc(nm(s,id))}</button>`).join('')}</div>
   <div class="pmtxt" id="pmtxt">${esc(pmText(s,pmSel))}</div>
-  <div class="two" style="margin-top:12px"><button class="btn pri" id="pmcopy">نسخ رسالة ${esc(nm(s,pmSel))}</button><button class="btn sec" id="pmall">نسخ رسائل الكل</button></div>
+  <div class="two" style="margin-top:12px"><button class="btn pri" id="pmcopy">نسخ الرسالة</button><button class="btn sec" id="pmimg">صورة جدوله</button></div>
+  <div class="two" style="margin-top:8px"><button class="btn sec" id="pmall">نسخ رسائل الكل</button><button class="btn sec" id="pmfull">صورة للقروب</button></div>
   <div style="margin-top:10px"><button class="btn sec" data-close="1">تم</button></div>`)}
 async function copyAny(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'تم النسخ')}catch(e){openSheet(`<h4>انسخ النص</h4><p>اضغط مطولاً على النص ثم «نسخ».</p><textarea readonly>${esc(t)}</textarea><div style="margin-top:10px"><button class="btn sec" data-close="1">تم</button></div>`);setTimeout(()=>{const a=$('#sheet textarea');a&&a.select()},300)}}
 const parseNum=v=>{v=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').trim();const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
@@ -891,7 +1058,7 @@ async function startSession(teams){
   const ids=roster.filter(p=>present.has(p.id)).map(p=>p.id),names={};ids.forEach(id=>names[id]=roster.find(p=>p.id===id).name);
   const T=cfg.kind==='tour',f=fmtOf(cfg);if(!T){grp().fmt=f;await saveGroups()}
   const s={id:'s'+Date.now(),gid,created:Date.now(),startedAt:null,fmt:T?'am':(f.mode==='fixed'?'am':f.fmt),mode:T?'rot':f.mode,count:T?'pts':f.count,games:f.games,bal:!T&&f.bal,players:ids,active:ids.slice(),names,courts:cfg._c,booked:cfg._c,points:f.points,booking:cfg.booking,total:cfg._R,scores:{},done:false,schedule:[]};
-  if(T)Object.assign(s,{kind:'tour',name:cfg.tname.trim()||'بطولة '+fmtDate(Date.now(),{weekday:'long'}),roundLen:tRoundMin(f.points),subs:{}});
+  if(T)Object.assign(s,{kind:'tour',name:cfg.tname.trim()||autoName(),roundLen:tRoundMin(f.points),subs:{}});
   if(teams){s.teams=teams.map(t=>t.slice());s.schedule=genFixed(s.teams,s.courts,cfg._R)}
   else if(s.fmt==='mex')s.schedule=genSchedule(ids,cfg._c,1).rounds.map(r=>({m:r.m,rest:r.rest}));
   else{const rt=s.bal?ratings().r:null;s.schedule=genSchedule(ids,cfg._c,cfg._R,T?400:null,rt?{rating:rt}:null).rounds.map(r=>({m:r.m,rest:r.rest}))}
@@ -1019,7 +1186,6 @@ document.addEventListener('click',async e=>{
   if(d.focus!=null){const s=clone(active()),ri=+d.focus;s.focus=ri;openR.delete(ri);if(tmr&&tmr.sid===s.id){tmr=null;tSave()}await saveSession(s);window.scrollTo(0,0);toast(`الجولة ${ri+1} صارت الحالية`);return}
   if(d.gonext!=null){closeSheet();const el=$('#r'+d.gonext);el&&el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.shf){shFmt=d.shf;shareSheet(shareSheet.s);return}
-  if(b.id==='shbrand'){shBrand=true;shareSheet(shareSheet.s);return}
   if(b.id==='tcsv'){exportTours();return}
   if(b.id==='tcopy'){const {L}=tourTable();copyAny(L.map(r=>r.join('\t')).join('\n'),'انسخ الجدول، الصقه في Excel');return}
   if(b.id==='lvopen'){lvOpen();return}
@@ -1048,7 +1214,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='pmcopy'){const s=active()||sessions.find(isT);copyAny(pmText(s,pmSel),'انسخت رسالة '+nm(s,pmSel));return}
   if(b.id==='pmall'){const s=active()||sessions.find(isT);copyAny(s.players.map(id=>pmText(s,id)).join('\n\n———\n\n'),'انسخت رسائل الكل');return}
   if(d.rst){restSel.has(d.rst)?restSel.delete(d.rst):restSel.add(d.rst);attSheet();return}
-  if(d.t){if(tab===d.t&&d.t==='hist')histOpen=null;tab=d.t;render();window.scrollTo(0,0);return}
+  if(d.t){if(tab===d.t&&d.t==='hist')histOpen=null;if(tab===d.t&&d.t==='org')orgPage=null;tab=d.t;render();window.scrollTo(0,0);return}
   if(d.p){present.has(d.p)?present.delete(d.p):present.add(d.p);cfg.rounds=null;render();return}
   if(b.id==='selall'){present=present.size===roster.length?new Set():new Set(roster.map(p=>p.id));cfg.rounds=null;render();return}
   if(d.bk){cfg.booking=+d.bk;render();return}
@@ -1088,8 +1254,8 @@ document.addEventListener('click',async e=>{
   if(b.id==='shtxt'){copyText(shareSheet.s);return}
   if(d.prof){profile(d.prof);return}
   if(b.id==='finish'||b.id==='finish2'){closeSheet();const s=active();if(!s)return;if(doneCount(s)<total(s)&&d.sure!=='1'){d.sure='1';b.textContent='فيه جولات ما انلعبت، اضغط مرة ثانية للتأكيد';return}
-    const c=clone(s);c.done=true;c.finishedAt=Date.now();tmr=null;tSave();present=new Set();undoSnap=clone(s);await saveSession(c);tab='board';render();window.scrollTo(0,0);toast('انتهت الجلسة',true);return}
-  if(b.id==='cancel'){if(d.sure!=='1'){d.sure='1';b.textContent='متأكد؟ اضغط مرة ثانية';return}const s=active();present=new Set(s.players);tmr=null;tSave();await delSession(s.id);return}
+    const c=clone(s);c.done=true;c.finishedAt=Date.now();tmr=null;tSave();present=new Set();undoSnap=clone(s);await saveSession(c);tab='board';render();window.scrollTo(0,0);toast(isT(c)?'انتهت البطولة':'انتهت الجلسة',true);return}
+  if(b.id==='cancel'){if(d.sure!=='1'){d.sure='1';b.textContent='متأكد؟ اضغط مرة ثانية';return}const s=active();closeSheet();present=new Set(s.players);tmr=null;tSave();await delSession(s.id);return}
   if(d.del){if(d.sure!=='1'){d.sure='1';b.textContent='تأكيد الحذف';return}roster=roster.filter(p=>p.id!==d.del);present.delete(d.del);await saveRoster();return}
   if(d.ren){const p=roster.find(x=>x.id===d.ren),row=b.closest('[data-row]');row.innerHTML=`<form class="gr" data-renf="${esc(p.id)}" style="display:flex;gap:8px"><input value="${esc(p.name)}" maxlength="30" style="flex:1;border:0;background:var(--fill);border-radius:8px;padding:0 10px;font-size:17px;min-height:36px"><button class="lnk">حفظ</button></form>`;row.querySelector('input').focus();return}
   if(d.hopen){histOpen=d.hopen;render();window.scrollTo(0,0);return}
@@ -1101,10 +1267,9 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='gaddf'||f.id==='gfirst'){const v=f.querySelector('input').value.trim();if(!v)return;if(groups.some(g=>g.name===v)){toast('الاسم موجود');return}const g={id:'g'+uid(),name:v,roster:[]};groups.push(g);await saveGroups();closeSheet();switchGroup(g.id);tab='players';render();toast('انضافت جماعة '+v);return}
+  if(f.id==='gaddf'||f.id==='gfirst'){const v=f.querySelector('input').value.trim();if(!v)return;if(groups.some(g=>g.name===v)){toast('الاسم موجود');return}const g={id:'g'+uid(),name:v,roster:[]};groups.push(g);await saveGroups();closeSheet();switchGroup(g.id);tab='play';render();toast('انضافت جماعة '+v);return}
   if(f.dataset.grenf){const v=f.querySelector('input').value.trim(),g=groups.find(x=>x.id===f.dataset.grenf);f.querySelector('input').blur();if(v&&g){g.name=v;await saveGroups()}groupSheet();render();return}
   if(f.id==='attaddf'){const inp=f.querySelector('input'),v=inp.value.trim();inp.blur();if(!v)return;let p=roster.find(x=>x.name===v);if(!p){p={id:'p'+uid(),name:v};roster.push(p);await saveRoster()}attSel.add(p.id);attSheet();return}
-  if(f.id==='brandf'){const g=grp();g.brand={name:f.n.value.trim(),line:f.l.value.trim()};f.querySelectorAll('input').forEach(i=>i.blur());shBrand=false;await saveGroups();render();shareSheet(shareSheet.s);return}
   if(f.id==='subf'){const v=f.querySelector('input').value.trim();f.querySelector('input').blur();if(v){subSel.name=v;subSheet()}return}
   if(f.id==='addf'||f.id==='addf2'){const inp=f.querySelector('input'),v=inp.value.trim();if(f.id==='addf2')addOpen=false;inp.blur();pendingRender=false;
     if(!v||roster.some(p=>p.name===v)){inp.value='';render();return}
@@ -1113,8 +1278,7 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('input',e=>{const t=e.target,id=t.id;if(id==='tname')cfg.tname=t.value;
   else if(id==='subname'&&subSel){subSel.name=t.value.trim();const ok=$('#subok');if(ok)ok.disabled=!subSel.name;document.querySelectorAll('[data-subn]').forEach(x=>x.setAttribute('aria-pressed','false'))}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='brandn'||t.id==='brandl'){const g=grp();g.brand=Object.assign({},g.brand||{},{[t.id==='brandn'?'name':'line']:t.value.trim()});await saveGroups();toast('انحفظ');return}
-  if(e.target.id!=='restore')return;const f=e.target.files[0];if(!f)return;
+document.addEventListener('change',async e=>{if(e.target.id!=='restore')return;const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{const d=JSON.parse(t);if(d.app!=='padel-social'||!(Array.isArray(d.roster)||Array.isArray(d.groups)))throw 0;const m=migrate(d);groups=m.groups;allSessions=m.sessions;gid=null;applyGroup();present=new Set();drafts={};lsSave();toast('تم استرجاع النسخة');render()}).catch(()=>toast('الملف مو نسخة احتياطية صحيحة'))});
 function backup(){const blob=new Blob([JSON.stringify({app:'padel-social',v:3,saved:Date.now(),groups,sessions:allSessions})],{type:'application/json'});
   const d=new Date(),name=`padel-backup-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,file=new File([blob],name,{type:'application/json'});
