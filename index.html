@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--tint);outline-o
 .bar{position:fixed;inset:0 0 auto;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;text-align:center;font-weight:700;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:.5px solid var(--sep);transform:translateY(-110%);transition:transform .2s}
 .bar.on{transform:none}
 main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom))}
+main{min-height:100vh;min-height:100dvh}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;color:var(--sub);margin:24px 4px 7px}
 .sh button{min-height:28px;font-size:15px;color:var(--tint);font-weight:700}
 .shb{display:flex;align-items:center;gap:6px}
