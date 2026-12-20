@@ -57,7 +57,7 @@ main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-in
 .lnk{color:var(--tint);font-weight:700;min-height:36px;font-size:16px}
 .note{background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
 </style>
-<header class="hero" id="hero"><div class="brand"><i></i>بادل <b>سوشل</b><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button></div><h1 id="ttl">الجولات</h1></header>
+<header class="hero" id="hero"><div class="brand"><i></i><span id="bname">بادل <b>سوشل</b></span><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button></div><h1 id="ttl">الجولات</h1></header>
 <div class="bar" id="bar" aria-hidden="true">الجولات</div>
 <main>
 <div id="note" class="note" hidden></div>
@@ -277,7 +277,7 @@ let present=new Set();
 let cfg={courts:null,points:12,booking:60,rounds:null,mode:'rot',count:'pts',games:4,fmt:'am',bal:false,kind:'friendly',tname:'',tstart:'21:00',absent:null,prizes:['','','']};
 let histKind='friendly',subSel=null,pmSel=null,restSel=null;
 let fmtOpen=false,tb=null;
-let shFmt='post';
+let shFmt='post',shBrand=false;
 let drafts={},openR=new Set(),addOpen=false,histOpen=null,histMonth=null,pendingRender=false,undoSnap=null;
 
 /* ---------- storage ---------- */
@@ -401,7 +401,7 @@ document.addEventListener('visibilitychange',wake);
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   ['play','board','players','hist'].forEach(id=>{const v=$('#v-'+id);v.hidden=id!==tab;if(id!==tab)v.innerHTML=''});
-  $('#ttl').textContent=TITLES[tab];$('#bar').textContent=TITLES[tab]+(groups.length?' · '+grp().name:'');const gb=$('#gname');if(gb)gb.textContent=groups.length?grp().name:'الجماعات';
+  $('#ttl').textContent=TITLES[tab];$('#bar').textContent=TITLES[tab]+(groups.length?' · '+grp().name:'');const gb=$('#gname');if(gb)gb.textContent=groups.length?grp().name:'الجماعات';{const bn=groups.length&&(grp().brand||{}).name;$('#bname').innerHTML=bn?'<b>'+esc(bn)+'</b>':'بادل <b>سوشل</b>'}
   if(mode==='wait'){$('#v-'+tab).innerHTML='<p class="mute" style="margin:20px 4px">جاري التحميل…</p>';return}
   if(!groups.length){$('#v-'+tab).innerHTML=onboard();return}
   ({play:rPlay,board:rBoard,players:rPlayers,hist:rHist})[tab]();
@@ -691,7 +691,8 @@ async function shareSheet(s){
   if(!$('#sheetbg').classList.contains('on'))return;
   $('#sheet').innerHTML=`<div class="grab"></div><h4>مشاركة الترتيب</h4>
   <div class="seg two wide" style="margin:6px 0 8px">${[['post','بوست'],['story','ستوري']].map(([k,l])=>`<button data-shf="${k}" aria-pressed="${shFmt===k}">${l}</button>`).join('')}</div>
-  <p>${canFile?'شارك الصورة مباشرة، أو انسخ النص.':'اضغط مطولاً على الصورة لحفظها أو مشاركتها.'}${(grp().brand||{}).name?'':' تقدر تحط اسم البطولة وسطر الحساب في تبويب اللاعبين.'}</p>
+  <p>${canFile?'شارك الصورة مباشرة، أو انسخ النص.':'اضغط مطولاً على الصورة لحفظها أو مشاركتها.'}</p>
+  ${(()=>{const b=grp().brand||{};return shBrand||!b.name?`<form class="grp" id="brandf" style="margin-bottom:12px"><div class="rw"><span class="gr">الهوية أعلى الصورة</span><input class="tin" name="n" value="${esc(b.name||'')}" placeholder="مثلاً: نقطة" maxlength="24"></div><div class="rw" style="flex-wrap:wrap"><span class="gr">سطر أسفل الصورة</span><input class="tin" name="l" style="width:100%" value="${esc(b.line||'')}" placeholder="@الحساب · رقم التسجيل" maxlength="60"></div><div class="rw"><button class="lnk" style="width:100%">احفظ وحدّث الصورة</button></div></form>`:'<button class="lnk" id="shbrand" style="display:block;margin:0 auto 8px">تعديل الهوية</button>'})()}
   ${imgURL?`<img class="shimg${shFmt==='story'?' story':''}" src="${imgURL}" alt="صورة الترتيب">`:''}
   <div style="margin-top:12px">${canFile?'<button class="btn pri" id="shimg">مشاركة الصورة</button>':''}<button class="btn sec" id="shtxt">نسخ النص للواتساب</button><button class="btn sec" data-close="1">إغلاق</button></div>`;
   shareSheet.file=file;shareSheet.s=s;
@@ -915,6 +916,7 @@ document.addEventListener('click',async e=>{
   if(d.focus!=null){const s=clone(active()),ri=+d.focus;s.focus=ri;openR.delete(ri);if(tmr&&tmr.sid===s.id){tmr=null;tSave()}await saveSession(s);window.scrollTo(0,0);toast(`الجولة ${ri+1} صارت الحالية`);return}
   if(d.gonext!=null){closeSheet();const el=$('#r'+d.gonext);el&&el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.shf){shFmt=d.shf;shareSheet(shareSheet.s);return}
+  if(b.id==='shbrand'){shBrand=true;shareSheet(shareSheet.s);return}
   if(b.id==='tcsv'){exportTours();return}
   if(b.id==='tcopy'){const {L}=tourTable();copyAny(L.map(r=>r.join('\t')).join('\n'),'انسخ الجدول، الصقه في Excel');return}
   if(b.id==='lvopen'){lvOpen();return}
@@ -999,6 +1001,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='gaddf'||f.id==='gfirst'){const v=f.querySelector('input').value.trim();if(!v)return;if(groups.some(g=>g.name===v)){toast('الاسم موجود');return}const g={id:'g'+uid(),name:v,roster:[]};groups.push(g);await saveGroups();closeSheet();switchGroup(g.id);tab='players';render();toast('انضافت جماعة '+v);return}
   if(f.dataset.grenf){const v=f.querySelector('input').value.trim(),g=groups.find(x=>x.id===f.dataset.grenf);f.querySelector('input').blur();if(v&&g){g.name=v;await saveGroups()}groupSheet();render();return}
   if(f.id==='attaddf'){const inp=f.querySelector('input'),v=inp.value.trim();inp.blur();if(!v)return;let p=roster.find(x=>x.name===v);if(!p){p={id:'p'+uid(),name:v};roster.push(p);await saveRoster()}attSel.add(p.id);attSheet();return}
+  if(f.id==='brandf'){const g=grp();g.brand={name:f.n.value.trim(),line:f.l.value.trim()};f.querySelectorAll('input').forEach(i=>i.blur());shBrand=false;await saveGroups();render();shareSheet(shareSheet.s);return}
   if(f.id==='subf'){const v=f.querySelector('input').value.trim();f.querySelector('input').blur();if(v){subSel.name=v;subSheet()}return}
   if(f.id==='addf'||f.id==='addf2'){const inp=f.querySelector('input'),v=inp.value.trim();if(f.id==='addf2')addOpen=false;inp.blur();pendingRender=false;
     if(!v||roster.some(p=>p.name===v)){inp.value='';render();return}
