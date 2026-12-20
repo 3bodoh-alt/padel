@@ -253,7 +253,16 @@ html.lvon,html.lvon body{overflow:hidden}
 .lvbetween .sh{color:rgba(255,255,255,.7)}
 .lvbetween .rw{font-size:19px;min-height:54px}.lvbetween .sh{font-size:16px}
 @media (max-aspect-ratio:1/1){.lvbetween{grid-template-columns:1fr}}
-.orow{width:100%;text-align:start}.orow:disabled{opacity:.45}
+.orow{width:100%;text-align:start}
+a.rw{color:var(--tint);text-decoration:none;font-weight:700}
+.rg{gap:8px;padding-inline:12px}.rg .gr b{font-weight:700}
+.paid{min-height:34px;padding:0 10px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+.paid.on{background:#248a3d;color:#fff}.paid:disabled{opacity:1;background:var(--court);color:#fff}
+.wab{min-height:34px;padding:0 10px;border-radius:99px;background:#25d36622;color:#128c4a;font-size:14px;font-weight:700}
+.rgx{min-height:34px;min-width:30px;color:var(--sub);font-size:15px}
+.tag.fr{background:var(--court);color:#fff}
+.vb{display:block;min-height:28px;font-size:13px;font-weight:700;color:var(--orange);text-align:start}
+.tplx{background:none;max-height:none}.orow:disabled{opacity:.45}
 .ppv{background:#10263B;border-radius:14px;padding:10px;display:flex;justify-content:center}
 .ppv .shimg{width:auto;max-width:100%;max-height:52vh;border-radius:8px}
 .ppv.sm2 .shimg{max-height:56vh}
@@ -703,12 +712,12 @@ const PP_START=['4:00','5:00','6:00','7:00','8:00','9:00'],PP_DUR=[[90,'ساعة
 function ppTime(st,dur){const [h,m]=st.split(':').map(Number),e=h*60+m+dur,eh=Math.floor(e/60),em=e%60;return `${h}:${String(m).padStart(2,'0')} – ${eh>12?eh-12:eh}:${String(em).padStart(2,'0')} مساءً`}
 function ppLoad(){let p={};try{p=JSON.parse(localStorage.getItem(LPP)||'{}')}catch(e){}
   const P=Object.assign({title:'بطولة نقطة',date:ppNextSat(),tstart:'6:00',tdur:90,time:'6:00 – 7:30 مساءً',venue:'رك بادل، الملاعب الخارجية',level:'C',fee:'50 ريال',prize:'100 ريال',prize2:'مشاركة مجانية في بطولة جاية',players:'8',fmt:'أمريكانو',left:'3',
-    brand:'نقطة',tag:'سوشل بادل',handle:'@NuqtaPadel',wa:'0543670178'},p);
+    brand:'نقطة',tag:'سوشل بادل',handle:'@NuqtaPadel',wa:'0543670178',pay:'0563452742'},p);
   if(!P.date||P.date<ymdOf(new Date()))P.date=ppNextSat();return P}
 let PP=null;const ppSave=()=>{try{localStorage.setItem(LPP,JSON.stringify(PP))}catch(e){}};
 /* one identity for every image: stored on the group (synced), falls back to the old posts settings */
 function ident(){const b=(groups.length&&grp().brand)||{},P=PP||(PP=ppLoad()),pick=(k,pk)=>b[k]!=null?b[k]:P[pk];
-  return{name:(b.name||P.brand||'نقطة').trim(),tag:(pick('tag','tag')||'').trim(),handle:(pick('handle','handle')||'').trim(),wa:(pick('wa','wa')||'').trim()}}
+  return{name:(b.name||P.brand||'نقطة').trim(),tag:(pick('tag','tag')||'').trim(),handle:(pick('handle','handle')||'').trim(),wa:(pick('wa','wa')||'').trim(),pay:(pick('pay','pay')||'').trim()}}
 function brandLine(b){if(b.line)return b.line.trim();const I=ident(),h=b.handle!=null?b.handle:I.handle,w=b.wa!=null?b.wa:I.wa;return [h,w?'واتساب '+w:''].filter(x=>x&&x.trim()).join(' · ')}
 const autoName=()=>`${ident().name} · ${fmtDate(Date.now(),{day:'numeric',month:'long'})}`;
 const ppDate=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);
@@ -834,6 +843,13 @@ async function drawPost(type,fmt,o={}){
     const {arr}=standings(s),L=arr.filter(x=>x.mp),i=L.findIndex(x=>x.id===o.pid),ob=L[i]||{pts:0,avg:0,w:0,mp:0},rk=i+1;
     kick(s.name||'البطولة');
     B.push([story?130:116,y=>T(nm(s,o.pid),R,y+(story?108:96),{z:story?108:96,w:700,max:CW,min:40})]);
+    const tc=s.done?tourCount(s,o.pid):0,MS=[[25,'#D4A84B'],[10,LIME],[5,SAND]].find(x=>x[0]===tc),BN=I.name||'نقطة';
+    if(MS){const mh=story?250:210;B.push([mh,y=>{const col=MS[1],h=mh,w=h*.74,x0=R-w,lw=Math.round(h*.045);g.fillStyle='rgba(255,255,255,.05)';rr(X,y,CW,h,28);g.fill();
+      g.strokeStyle=col;g.lineWidth=lw;rr(x0-22+lw/2,y+16+lw/2,w-lw,h-32-lw,h*.09);g.stroke();g.fillStyle=col;g.fillRect(x0-22+lw/2,y+h/2-lw/2,w-lw,lw);
+      const cr=h*.2;dot(x0-22+w/2,y+h/2,cr+lw*1.6,INK);dot(x0-22+w/2,y+h/2,cr,col);T(String(tc),x0-22+w/2,y+h/2+cr*.4,{z:Math.round(cr*1.1),w:700,col:INK,al:'center'});
+      const tx=x0-60;T('وسام الحضور',tx,y+h/2-(story?34:28),{z:story?30:26,col:col});T(`${tc} ${tc>10?'بطولة':'بطولات'} مع ${BN}`,tx,y+h/2+(story?36:30),{z:story?56:48,w:700,max:tx-X-28,min:24})}])}
+    else if(tc===1)B.push([56,y=>{const t='أهلاً في '+BN+' · أول بطولة',tw=(g.font=F(700,30),g.measureText(t).width)+56;g.strokeStyle=LIME;g.lineWidth=3;rr(R-tw,y,tw,56,28);g.stroke();T(t,R-28,y+38,{z:30,w:700,col:LIME})}]);
+    else if(tc>1)B.push([44,y=>T(`البطولة ${tc} مع ${BN}`,R,y+34,{z:34,w:700,col:sa(.75)})]);
     const bh=story?200:176,bw=(CW-32)/3;
     B.push([bh,y=>{big(R-bw,y,bw,bh,'المركز',ob.out?'—':String(rk),ob.out?'انسحب':'من '+L.length,rk<=3&&!ob.out);
       big(R-2*bw-16,y,bw,bh,'النقاط',valOf(s,ob),eqOf(s)?'':'معدل');big(X,y,bw,bh,'الفوز',String(ob.w),'من '+ob.mp)}]);
@@ -865,11 +881,12 @@ async function imgSheet(title,mk,name,back){openSheet(`<h4>${esc(title)}</h4><p>
 
 /* ---------- the المنظّم tab ---------- */
 const AFTER=['winner','card','nums','photo'],PPN={announce:'إعلان بطولة',seats:'باقي مقاعد',winner:'الفائز',card:'بطاقة اللاعب',nums:'البطولة بالأرقام',photo:'صورة جماعية'};
-function rOrg(){if(orgPage)return ppPage();
+function rOrg(){if(orgPage==='reg')return regPage();if(orgPage==='tpl')return tplPage();if(orgPage==='money')return moneyPage();if(orgPage)return ppPage();
   const lt=postTour(),fin=lt&&(lt.finishedAt||lt.created),recent=lt&&(ppSid===lt.id||Date.now()-fin<36*3600e3),at=active(),sch=at&&isT(at)?at:null,I=ident();
   const row=(k,l,sub,dis)=>`<button class="rw orow" data-org="${k}" ${dis?'disabled':''}><span class="gr">${l}${sub?`<div class="sm">${sub}</div>`:''}</span><span class="chev">‹</span></button>`;
-  const before=`<div class="sh"><span>قبل البطولة</span></div><div class="grp">${row('announce','إعلان بطولة','التاريخ والوقت والمكان بالضغط')}${row('seats','باقي مقاعد')}${row('sched','جدول المباريات',sch?'صورة لكل لاعب، وصورة كاملة للقروب':'يشتغل بعد ما تولّد جدول البطولة من «اللعب»',!sch)}</div>`;
-  const after=`<div class="sh"><span>بعد البطولة${lt?' · '+esc(lt.name||'بطولة'):''}</span>${lt&&sessions.filter(s=>s.done&&isT(s)).length>1?'<button data-org="pick">بطولة ثانية</button>':''}</div>`+(lt?`<div class="grp">${row('winner','الفائز')}${row('card','بطاقة كل لاعب','ستوري باسمه ومركزه ونقاطه')}${row('nums','البطولة بالأرقام')}${row('photo','صورة جماعية','صورتكم بإطار '+esc(I.name))}</div>`:'<div class="grp"><div class="pend">تظهر هنا بعد ما تنهي أول بطولة، وتتعبى تلقائياً من نتايجها.</div></div>');
+  const RL=(grp().reg&&grp().reg.list)||[],cap=regCap(),inn=RL.slice(0,cap),nv=vouchers().filter(v=>v.ok).length;
+  const before=`<div class="sh"><span>قبل البطولة</span></div><div class="grp">${row('reg','التسجيل والدفع',RL.length?`${inn.length} من ${cap} مسجلين · ${inn.filter(e=>e.paid||e.free).length} دفعوا${RL.length>cap?` · ${RL.length-cap} انتظار`:''}`:'قائمة المسجلين والدفع والانتظار')}${row('announce','إعلان بطولة','التاريخ والوقت والمكان بالضغط')}${row('seats','باقي مقاعد')}${row('sched','جدول المباريات',sch?'صورة لكل لاعب، وصورة كاملة للقروب':'يشتغل بعد ما تولّد جدول البطولة',!sch)}${row('tpl','الرسائل الجاهزة','الدعوة، طلب الدفع، القوانين، تأكيد المستوى')}${row('vouch','المقاعد المجانية',nv?`${nv} ${nv===1?'لاعب عنده':'لاعبين عندهم'} مقعد مجاني`:'للثاني والثالث، صالحة 4 بطولات')}</div>`;
+  const after=`<div class="sh"><span>بعد البطولة${lt?' · '+esc(lt.name||'بطولة'):''}</span>${lt&&sessions.filter(s=>s.done&&isT(s)).length>1?'<button data-org="pick">بطولة ثانية</button>':''}</div>`+(lt?`<div class="grp">${row('winner','الفائز')}${row('card','بطاقة كل لاعب','ستوري باسمه ومركزه ونقاطه')}${row('nums','البطولة بالأرقام')}${(m=>row('money','حساب البطولة',`الربح ${m.net} ريال · لكل شريك ${Math.round(m.net/2)}`))(moneyOf(lt))}${row('photo','صورة جماعية','صورتكم بإطار '+esc(I.name))}</div>`:'<div class="grp"><div class="pend">تظهر هنا بعد ما تنهي أول بطولة، وتتعبى تلقائياً من نتايجها.</div></div>');
   const set=`<div class="sh"><span>الإعدادات</span></div><div class="grp">${row('ident','الهوية',[I.name,I.handle,I.wa].filter(Boolean).map(x=>'<bdi>'+esc(x)+'</bdi>').join(' · '))}${row('roster','اللاعبون',`${roster.length} لاعب في ${esc(grp().name)}`)}${row('groups','الجماعات',`${groups.length} ${groups.length===1?'جماعة':'جماعات'}`)}</div>
   ${db?'':`<div class="sh"><span>نسخة احتياطية</span></div><div class="grp">
    <div class="rw"><button class="lnk" id="backup">تنزيل نسخة</button><span class="gr sm" style="text-align:end">${(()=>{let lb=0;try{lb=+localStorage.getItem(LB)||0}catch(e){}return lb?'آخر نسخة: '+fmtDate(lb,{day:'numeric',month:'long'}):'ما فيه نسخة بعد'})()}</span></div>
@@ -911,12 +928,13 @@ function identSheet(){const I=ident();
   <label class="rw"><span class="gr">السطر الجانبي</span><input class="tin" name="tag" value="${esc(I.tag)}" maxlength="24"></label>
   <label class="rw"><span class="gr">الحساب</span><input class="tin" name="handle" dir="ltr" value="${esc(I.handle)}" maxlength="30"></label>
   <label class="rw"><span class="gr">رقم الواتساب</span><input class="tin" name="wa" dir="ltr" inputmode="tel" value="${esc(I.wa)}" maxlength="20"></label>
+  <label class="rw"><span class="gr">رقم الدفع<div class="sm">STC Pay / برق، يظهر في رسالة الدفع</div></span><input class="tin" name="pay" dir="ltr" inputmode="tel" value="${esc(I.pay)}" maxlength="20"></label>
   <div class="rw"><button class="btn pri" style="margin:4px 0">حفظ</button></div></form>
   <div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
 function rosterSheet(){
   openSheet(`<h4>اللاعبون · ${esc(grp().name)}</h4><p>تقدر تضيف لاعب كمان من «اللعب» وقت التجهيز.</p><div data-roster="1"></div>
   <form class="grp" id="addf"><div class="rw"><input id="newn" placeholder="اسم لاعب جديد" maxlength="30" enterkeyhint="done" style="flex:1;border:0;background:none;font-size:17px;min-height:34px;outline:none"><button class="lnk">أضف</button></div></form>
-  <div class="grp" style="margin-top:12px">${roster.map(p=>`<div class="rw" data-row="${esc(p.id)}"><span class="gr"><button class="nmb" style="font-weight:400" data-prof="${esc(p.id)}">${esc(p.name)}</button></span><button class="lnk" data-ren="${esc(p.id)}">تعديل</button><button class="lnk" style="color:var(--red)" data-del="${esc(p.id)}">حذف</button></div>`).join('')||'<div class="rw mute">ما فيه لاعبين.</div>'}</div>
+  <div class="grp" style="margin-top:12px">${roster.map(p=>`<div class="rw" data-row="${esc(p.id)}"><span class="gr"><button class="nmb" style="font-weight:400" data-prof="${esc(p.id)}">${esc(p.name)}</button></span><button class="lnk" data-rgwa="${esc(p.id)}">${p.phone?'واتساب':'+ رقم'}</button><button class="lnk" data-ren="${esc(p.id)}">تعديل</button><button class="lnk" style="color:var(--red)" data-del="${esc(p.id)}">حذف</button></div>`).join('')||'<div class="rw mute">ما فيه لاعبين.</div>'}</div>
   <p class="foot">اضغط على اسم اللاعب لملفه وإحصائياته.</p>
   <div style="margin-top:12px"><button class="btn sec" data-close="1">تم</button></div>`)}
 function tourPickSheet(){const L=sessions.filter(s=>s.done&&isT(s)).sort((a,b)=>(b.finishedAt||b.created)-(a.finishedAt||a.created)),cur=postTour();
@@ -930,7 +948,9 @@ function menuSheet(){const s=active();if(!s)return;const T=isT(s),dc=doneCount(s
   <div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='smenu'){menuSheet();return}
-  if(d.org){const k=d.org;if(k==='sched'){const s=active();if(s&&isT(s)){pmSel=null;msgSheet()}return}if(k==='ident'){identSheet();return}if(k==='roster'){rosterSheet();return}if(k==='groups'){groupSheet();return}if(k==='pick'){tourPickSheet();return}
+  if(d.org){const k=d.org;if(k==='sched'){const s=active();if(s&&isT(s)){pmSel=null;msgSheet()}return}if(k==='ident'){identSheet();return}if(k==='roster'){rosterSheet();return}if(k==='groups'){groupSheet();return}if(k==='pick'){tourPickSheet();return}if(k==='vouch'){vouchSheet();return}
+    if(k==='seats'&&grp().reg&&grp().reg.list.length){PP=PP||ppLoad();PP.left=String(Math.max(0,regCap()-Math.min(regCap(),grp().reg.list.length)));ppSave()}
+    if(k==='reg'||k==='tpl'||k==='money'){orgPage=k;addOpen=false;render();window.scrollTo(0,0);return}
     orgPage=k;ppF=k==='card'?'story':'post';render();window.scrollTo(0,0);return}
   if(d.psid){ppSid=d.psid;ppPid=null;ppMi=0;closeSheet();render();return}
   if(d.tposts){ppSid=d.tposts;ppPid=null;ppMi=0;orgPage=null;tab='org';render();window.scrollTo(0,0);return}
@@ -949,7 +969,106 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ppk==='date'){PP=PP||ppLoad();PP.date=e.target.value;ppSave();ppCtl();ppRedraw()}});
 document.addEventListener('change',e=>{if(e.target.id!=='ppphoto')return;const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{ppPhoto=im;ppCtl();ppDraw()};im.onerror=()=>toast('ما قدرت أفتح الصورة');im.src=u});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='identf')return;e.preventDefault();const g=grp(),v=k=>f[k].value.trim();
-  g.brand=Object.assign({},g.brand||{},{name:v('name'),tag:v('tag'),handle:v('handle'),wa:v('wa'),line:''});f.querySelectorAll('input').forEach(i=>i.blur());await saveGroups();closeSheet();render();toast('انحفظت الهوية')});
+  g.brand=Object.assign({},g.brand||{},{name:v('name'),tag:v('tag'),handle:v('handle'),wa:v('wa'),pay:v('pay'),line:''});f.querySelectorAll('input').forEach(i=>i.blur());await saveGroups();closeSheet();render();toast('انحفظت الهوية')});
+
+/* ---------- registration, messages, free seats, money, attendance ---------- */
+const regOf=()=>{const g=grp();if(!g.reg)g.reg={list:[]};return g.reg};
+async function regSave(){await saveGroups();render()}
+const regCap=()=>parseInt((PP||(PP=ppLoad())).players)||12;
+const tourList=()=>sessions.filter(s=>isT(s)&&s.done).sort((a,b)=>a.created-b.created);
+const tourCount=(s,id)=>tourList().filter(x=>x.created<=s.created&&x.players.includes(id)).length;
+/* free seats are derived from results: 2nd place (and 3rd when 12+ players), usable in the next 4 tournaments */
+function vouchers(){const T=tourList(),cur=(grp().reg&&grp().reg.list)||[],out=[];
+  T.forEach((s,i)=>{const a=standings(s).arr.filter(o=>o.mp&&!o.out),later=T.slice(i+1);[2].concat(s.players.length>=12?[3]:[]).forEach(r=>{const o=a[r-1];if(!o)return;
+    const used=later.some(x=>(x.reg||[]).some(e=>e.id===o.id&&e.free===s.id))||cur.some(e=>e.id===o.id&&e.free===s.id);
+    out.push({pid:o.id,name:nm(s,o.id),from:s,rank:r,used,left:4-later.length,ok:!used&&later.length<4})})});return out}
+const freeFor=id=>vouchers().find(v=>v.pid===id&&v.ok);
+function waNum(ph){let n=String(ph||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('05'))n='966'+n.slice(1);else if(n.length===9&&n.startsWith('5'))n='966'+n;return n}
+const waLink=(ph,t)=>`https://wa.me/${waNum(ph)}${t?'?text='+encodeURIComponent(t):''}`;
+/* message templates */
+const TPL0={invite:'🎾 {العنوان}\n📅 {اليوم}\n⏰ {الوقت}\n📍 {المكان}\n\n👥 {العدد} لاعبين فقط · مستوى {المستوى}\n💰 الرسوم {الرسوم}\n🏆 جائزة الأول {الجائزة}\n\nللتسجيل واتساب: {رقم_التسجيل}\nالأولوية لأول من يسجل ويدفع.',
+  pay:'هلا {الاسم} 👋\nمقعدك محجوز في {العنوان}، {اليوم} ({الوقت}) في {المكان}.\n\nالرسوم {الرسوم}، حوّلها على STC Pay أو برق على الرقم {رقم_الدفع} خلال 24 ساعة، وأرسل صورة التحويل هنا.\nإذا ما وصل التحويل خلال 24 ساعة، يروح المقعد للي في الانتظار.\n\nحياك الله 🎾',
+  rules:'قوانين {العنوان} 🎾\n\n• النظام {النظام}، وكل جولة تلعب مع شريك جديد.\n• الترتيب بمجموع النقاط، وإذا تعادلوا بالانتصارات ثم المواجهة المباشرة.\n• التسجيل يتأكد بالدفع، والأولوية لأول من يدفع.\n• إذا ما تقدر تحضر، تقدر تعطي مقعدك لأحد من قائمة الانتظار لين {آخر_موعد}. بعدها نعتذر ما نقدر نرجع الرسوم لأن الملاعب تنحجز على عددكم.\n• إذا تأجلت البطولة (طقس أو عدد ناقص) ترجع الرسوم كاملة.\n• إذا غاب أحد في جولة، يلعب بديل مكانه.\n\nنشوفك في الملعب 👋',
+  level:'هلا {الاسم} 👋\nحياك في {العنوان}. البطولة لمستوى {المستوى}، يعني تقريباً تلعب 25 مرة أو أكثر بالسنة.\nإذا هذا مستواك رد علي بـ«تمام» وأحجز لك، وإذا مو متأكد قول لي ونشوف.'};
+const TPLN={invite:'الدعوة',pay:'طلب الدفع',rules:'القوانين',level:'تأكيد المستوى'};
+const tpls=()=>Object.assign({},TPL0,grp().tpl||{});
+function fillTpl(t,id){const P=PP||(PP=ppLoad()),I=ident(),d=ppDate(P.date);let dl='';
+  if(P.date){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(P.date);if(m){const x=new Date(+m[1],m[2]-1,+m[3]-3);dl=x.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{weekday:'long'})+' 4 العصر'}}
+  const v={'الاسم':id?(roster.find(p=>p.id===id)||{}).name||'':'','العنوان':P.title||'البطولة','اليوم':d?`${d.wd} ${d.day} ${d.month}`:'','الوقت':P.time||'','المكان':P.venue||'','الرسوم':P.fee||'','الجائزة':P.prize||'','المستوى':P.level||'','العدد':P.players||'','النظام':P.fmt||'أمريكانو','رقم_الدفع':I.pay||'','رقم_التسجيل':I.wa||'','آخر_موعد':dl||'قبل البطولة بثلاث أيام'};
+  return t.replace(/\{([^}]+)\}/g,(m,k)=>v[k]!=null?v[k]:m).replace(/هلا  /g,'هلا ').replace(/ +\n/g,'\n')}
+/* court prices per court by booking minutes */
+function courtPrice(venue,mins){const v=venue||'',t=/داخ/.test(v)&&/رك/.test(v)?[170,220,280]:/رك/.test(v)?[70,100,120]:/ألترا|الترا/.test(v)?[125,150,200]:/G|جي/.test(v)?[60,90,120]:[70,100,120];return mins<=60?t[0]:mins<=90?t[1]:t[2]}
+function moneyOf(s){const P=PP||(PP=ppLoad()),m=s.money||{},reg=s.reg||null,free=reg?reg.filter(e=>e.free&&s.players.includes(e.id)).length:0;
+  const paid=m.paid!=null?m.paid:reg?reg.filter(e=>e.paid&&!e.free&&s.players.includes(e.id)).length:s.players.length;
+  const fee=m.fee!=null?m.fee:(parseNum(P.fee)||50),courts=m.courts!=null?m.courts:(s.booked||s.courts)*courtPrice(s.venue||P.venue,s.booking||90),prize=m.prize!=null?m.prize:(parseNum(P.prize)||100);
+  const inc=paid*fee,out=courts+prize;return{paid,free,fee,courts,prize,inc,out,net:inc-out}}
+function regPage(){const R=regOf(),cap=regCap(),P=PP||(PP=ppLoad()),d=ppDate(P.date),L=R.list,inn=L.slice(0,cap),wait=L.slice(cap),paid=inn.filter(e=>e.paid||e.free).length;
+  const rowE=(e,i)=>{const p=roster.find(x=>x.id===e.id)||{name:'؟'},v=!e.free&&!e.paid&&freeFor(e.id);
+    return `<div class="rw rg"><span class="rk">${i+1}</span><span class="gr"><b>${esc(p.name)}</b>${e.free?'<span class="tag fr">مقعد مجاني</span>':''}${v?`<button class="vb" data-rgfree="${esc(e.id)}">عنده مقعد مجاني، استخدمه</button>`:''}</span>
+    <button class="paid${e.paid||e.free?' on':''}" data-rgpay="${esc(e.id)}" ${e.free?'disabled':''}>${e.free?'مجاني':e.paid?'دفع ✓':'ما دفع'}</button>
+    <button class="wab" data-rgwa="${esc(e.id)}" aria-label="واتساب ${esc(p.name)}">واتساب</button><button class="rgx" data-rgdel="${esc(e.id)}" aria-label="شيل ${esc(p.name)}">✕</button></div>`};
+  const avail=roster.filter(p=>!L.some(e=>e.id===p.id));
+  $('#v-org').innerHTML=`<button class="back" data-orgback="1">‹ المنظّم</button>
+  <div class="sh"><span>التسجيل${d?' · '+esc(d.wd+' '+d.day+' '+d.month):''}</span><button data-org="announce">${cap} مقعد · تغيير</button></div>
+  <div class="stats"><div class="stat"><b>${inn.length}/${cap}</b><span>مسجلين</span></div><div class="stat"><b>${paid}</b><span>دفعوا</span></div><div class="stat"><b>${wait.length}</b><span>انتظار</span></div></div>
+  <div class="sh"><span>المقاعد</span></div><div class="grp">${inn.map(rowE).join('')||'<div class="pend">اضغط على أسماء اللي يسجلون تحت، بترتيب تسجيلهم.</div>'}</div>
+  ${wait.length?`<div class="sh"><span>قائمة الانتظار</span></div><div class="grp">${wait.map((e,i)=>rowE(e,cap+i)).join('')}</div><p class="foot">إذا أحد من المقاعد انشال، أول واحد في الانتظار يطلع مكانه تلقائياً.</p>`:''}
+  <div class="sh"><span>سجّل لاعب</span></div><div class="tiles">${avail.map(p=>`<button class="tile" data-rgadd="${esc(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="rgaddf"><input id="rgnew" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="tile add" id="rgaddtile">+ لاعب جديد</button>'}</div>
+  <div style="margin-top:22px"><button class="btn pri" id="rggo" ${inn.length>=4?'':'disabled'}>ولّد جدول البطولة بالمسجلين (${inn.length})</button>
+  ${inn.length-paid>0&&inn.length>=4?`<p class="foot" style="text-align:center">${inn.length-paid} ما دفعوا للحين.</p>`:''}
+  <button class="btn sec" data-org="seats">صورة باقي مقاعد (${Math.max(0,cap-inn.length)})</button><button class="btn sec" data-org="tpl">الرسائل الجاهزة</button>${L.length?'<button class="btn dng" id="rgclear">تصفير القائمة</button>':''}</div>
+  <p class="foot">عدد المقاعد والتاريخ من «إعلان بطولة». القائمة تنتقل للبطولة لما تنهيها، وتبدأ قائمة جديدة.</p>`}
+function tplPage(){const T=tpls();
+  $('#v-org').innerHTML=`<button class="back" data-orgback="1">‹ المنظّم</button><div class="sh"><span>الرسائل الجاهزة</span></div>
+  <p class="foot" style="margin-bottom:6px">التاريخ والوقت والمكان والرسوم تتعبى من «إعلان بطولة». ولإرسالها لشخص باسمه، اضغط «واتساب» جنبه في التسجيل.</p>
+  ${Object.keys(TPLN).map(k=>`<div class="sh"><span>${TPLN[k]}</span>${grp().tpl&&grp().tpl[k]?'<span>معدّلة</span>':''}</div><div class="grp"><div class="pmtxt tplx">${esc(fillTpl(T[k],null))}</div>
+  <div class="two" style="padding:0 12px 12px"><button class="btn pri" data-tcp="${k}">نسخ</button><button class="btn sec" data-ted="${k}">تعديل</button></div></div>`).join('')}`}
+function tplSheet(k){const T=tpls();openSheet(`<h4>تعديل ${TPLN[k]}</h4><p>الكلمات بين { } تتعبى تلقائياً، مثل {الاسم} و{اليوم} و{الرسوم}.</p>
+  <form id="tplf" data-k="${k}"><textarea name="t" style="height:300px">${esc(T[k])}</textarea><div style="margin-top:10px"><button class="btn pri">حفظ</button></div></form>
+  ${grp().tpl&&grp().tpl[k]?`<button class="btn sec" data-trs="${k}" style="margin-top:10px">رجّع النص الأصلي</button>`:''}<div style="margin-top:10px"><button class="btn sec" data-close="1">إلغاء</button></div>`)}
+function waSheet(id){const p=roster.find(x=>x.id===id);if(!p)return;const ph=p.phone||'',T=tpls(),s=active(),sch=s&&isT(s)&&s.players.includes(id);
+  const a=(l,t)=>`<a class="rw orow wa" href="${esc(waLink(ph,t))}" target="_blank" rel="noopener"><span class="gr">${l}</span><span class="chev">‹</span></a>`;
+  openSheet(`<h4>${esc(p.name)}</h4><p>${ph?`<bdi dir="ltr">${esc(ph)}</bdi>`:'ما فيه رقم محفوظ له'}</p>
+  ${ph?`<div class="grp">${a('طلب الدفع',fillTpl(T.pay,id))}${a('تأكيد المستوى',fillTpl(T.level,id))}${a('القوانين',fillTpl(T.rules,id))}${a('الدعوة',fillTpl(T.invite,id))}${sch?a('جدوله في البطولة',pmText(s,id)):''}${a('محادثة بدون رسالة','')}</div>`:''}
+  <div class="sh"><span>${ph?'تغيير الرقم':'أضف رقمه مرة وحدة'}</span></div>
+  ${'contacts' in navigator&&'ContactsManager' in window?`<button class="btn sec" data-pickc="${esc(id)}" style="margin-bottom:8px">اختر من جهات الاتصال</button>`:''}
+  <form class="attf" id="phf" data-pid="${esc(id)}"><input name="ph" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(ph)}" aria-label="رقم الجوال"><button>حفظ</button></form>
+  <div style="margin-top:12px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
+function moneyPage(){const s=postTour();if(!s){orgPage=null;return rOrg()}const M=moneyOf(s),all=tourList(),sum=all.reduce((a,x)=>{const m=moneyOf(x);a.inc+=m.inc;a.out+=m.out;return a},{inc:0,out:0});
+  const st=(k,l,v,sub,step)=>`<div class="rw"><span class="gr">${l}${sub?`<div class="sm">${sub}</div>`:''}</span><div class="stp"><b>${v}</b><div class="pill"><button data-mny="${k}" data-d="-${step}" aria-label="أقل">−</button><button data-mny="${k}" data-d="${step}" aria-label="أكثر">+</button></div></div></div>`;
+  $('#v-org').innerHTML=`<button class="back" data-orgback="1">‹ المنظّم</button><div class="sh"><span>حساب ${esc(s.name||'البطولة')}</span></div>
+  <div class="stats"><div class="stat"><b>${M.inc}</b><span>الدخل</span></div><div class="stat"><b>${M.out}</b><span>الصرف</span></div><div class="stat"><b class="${M.net<0?'warn':''}">${M.net}</b><span>الربح</span></div></div>
+  <div class="grp" style="margin-top:12px"><div class="rw"><span class="gr">نصيب كل شريك (النص)</span><b class="${M.net<0?'warn':''}">${Math.round(M.net/2)} ريال</b></div></div>
+  <div class="sh"><span>التفاصيل (عدّل بالأزرار إذا لزم)</span></div><div class="grp">
+  ${st('paid','اللي دفعوا',M.paid,`من ${s.players.length} لاعب${M.free?` · ${M.free} مقعد مجاني`:''}`,1)}${st('fee','الرسوم',M.fee,'ريال للاعب',5)}${st('courts','الملاعب',M.courts,`${s.booked||s.courts} ملاعب · ${s.booking||90} دقيقة`,10)}${st('prize','الجائزة',M.prize,'ريال',50)}</div>
+  <div class="sh"><span>من أول بطولة (${all.length})</span></div><div class="stats"><div class="stat"><b>${sum.inc}</b><span>الدخل</span></div><div class="stat"><b>${sum.out}</b><span>الصرف</span></div><div class="stat"><b class="${sum.inc-sum.out<0?'warn':''}">${sum.inc-sum.out}</b><span>الربح</span></div></div>
+  <p class="foot">الدخل = اللي دفعوا × الرسوم. المقاعد المجانية ما تدخل في الدخل. سعر الملاعب محسوب من المكان ومدة الحجز.</p>`}
+function vouchSheet(){const V=vouchers().filter(v=>v.ok);
+  openSheet(`<h4>المقاعد المجانية</h4><p>للثاني، وللثالث إذا كانت البطولة 12 لاعب وأكثر. صالحة 4 بطولات.</p>
+  <div class="grp">${V.map(v=>`<div class="rw"><span class="gr"><b>${esc(v.name)}</b><div class="sm">${v.rank===2?'الثاني':'الثالث'} في ${esc(v.from.name||'بطولة')}</div></span><span class="sm">باقي ${v.left===1?'بطولة وحدة':v.left===2?'بطولتين':v.left+' بطولات'}</span></div>`).join('')||'<div class="pend">ما فيه مقاعد مجانية حالياً.</div>'}</div>
+  <p class="foot">لما يسجل صاحب المقعد، يطلع جنب اسمه «استخدمه».</p><div style="margin-top:12px"><button class="btn sec" data-close="1">تم</button></div>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.rgadd){const R=regOf();if(!R.list.some(x=>x.id===d.rgadd))R.list.push({id:d.rgadd,paid:0,at:Date.now(),free:null});await regSave();return}
+  if(d.rgpay){const x=regOf().list.find(z=>z.id===d.rgpay);if(x){x.paid=x.paid?0:1;await regSave()}return}
+  if(d.rgfree){const x=regOf().list.find(z=>z.id===d.rgfree),v=freeFor(d.rgfree);if(x&&v){x.free=v.from.id;x.paid=0;await regSave();toast('استخدم مقعده المجاني')}return}
+  if(d.rgdel){if(d.sure!=='1'){d.sure='1';b.textContent='تأكيد';return}const R=regOf();R.list=R.list.filter(z=>z.id!==d.rgdel);await regSave();return}
+  if(b.id==='rgclear'){if(d.sure!=='1'){d.sure='1';b.textContent='متأكد؟ اضغط مرة ثانية';return}grp().reg={list:[]};await regSave();return}
+  if(b.id==='rgaddtile'){addOpen=true;render();const i=$('#rgnew');i&&i.focus();return}
+  if(b.id==='rggo'){const L=regOf().list.slice(0,regCap());present=new Set(L.map(x=>x.id));addOpen=false;
+    if(cfg.kind!=='tour'){cfg._pp=cfg.points;cfg._pb=cfg.booking;cfg.kind='tour';cfg.points=16}cfg.booking=[60,90,120].includes(+(PP||ppLoad()).tdur)?+(PP||ppLoad()).tdur:120;cfg.rounds=null;cfg.courts=null;
+    tab='play';orgPage=null;render();window.scrollTo(0,0);toast('المسجلين محددين، راجع وولّد');return}
+  if(d.rgwa){waSheet(d.rgwa);return}
+  if(d.pickc){try{const r=await navigator.contacts.select(['tel'],{multiple:false});const t=r&&r[0]&&r[0].tel&&r[0].tel[0];if(t){const p=roster.find(x=>x.id===d.pickc);p.phone=t.trim();await saveRoster();waSheet(p.id)}}catch(err){}return}
+  if(d.tcp){copyAny(fillTpl(tpls()[d.tcp],null),'انسخت '+TPLN[d.tcp]);return}
+  if(d.ted){tplSheet(d.ted);return}
+  if(d.trs){const g=grp();if(g.tpl){delete g.tpl[d.trs]}await saveGroups();closeSheet();render();toast('رجع النص الأصلي');return}
+  if(d.mny){const s=postTour();if(!s)return;const c=clone(s),M=moneyOf(s);c.money={paid:M.paid,fee:M.fee,courts:M.courts,prize:M.prize};c.money[d.mny]=Math.max(0,c.money[d.mny]+(+d.d));await saveSession(c);return}
+  if(b.id==='pmwa'){const s=active()||sessions.find(isT),p=roster.find(x=>x.id===pmSel);if(p&&p.phone)window.open(waLink(p.phone,pmText(s,pmSel)),'_blank');else waSheet(pmSel);return}});
+document.addEventListener('submit',async e=>{const f=e.target;
+  if(f.id==='rgaddf'){e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim();addOpen=false;inp.blur();pendingRender=false;if(!v){render();return}
+    let p=roster.find(x=>x.name===v);if(!p){p={id:'p'+uid(),name:v};roster.push(p);grp().roster=roster}const R=regOf();if(!R.list.some(x=>x.id===p.id))R.list.push({id:p.id,paid:0,at:Date.now(),free:null});await saveGroups();render();return}
+  if(f.id==='phf'){e.preventDefault();const p=roster.find(x=>x.id===f.dataset.pid),v=f.ph.value.trim();f.ph.blur();if(p){p.phone=v;await saveRoster();toast(v?'انحفظ الرقم':'انشال الرقم');waSheet(p.id)}return}
+  if(f.id==='tplf'){e.preventDefault();const g=grp();g.tpl=Object.assign({},g.tpl||{},{[f.dataset.k]:f.t.value});await saveGroups();closeSheet();render();toast('انحفظت الرسالة');return}});
 
 /* ---------- sheets ---------- */
 function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetbg').classList.add('on');$('#toast').classList.remove('on','act')}
@@ -1021,7 +1140,8 @@ function msgSheet(){const s=active()||sessions.find(isT);if(!s)return;const ids=
   openSheet(`<h4>رسائل وجداول اللاعبين</h4><p>اختر اللاعب، وأرسل له رسالته نص أو صورة.</p>
   <div class="pchips">${ids.map(id=>`<button data-pm="${esc(id)}" aria-pressed="${pmSel===id}">${esc(nm(s,id))}</button>`).join('')}</div>
   <div class="pmtxt" id="pmtxt">${esc(pmText(s,pmSel))}</div>
-  <div class="two" style="margin-top:12px"><button class="btn pri" id="pmcopy">نسخ الرسالة</button><button class="btn sec" id="pmimg">صورة جدوله</button></div>
+  <div class="two" style="margin-top:12px"><button class="btn pri" id="pmwa">إرسال بالواتساب</button><button class="btn sec" id="pmimg">صورة جدوله</button></div>
+  <div class="two" style="margin-top:8px"><button class="btn sec" id="pmcopy">نسخ الرسالة</button><span></span></div>
   <div class="two" style="margin-top:8px"><button class="btn sec" id="pmall">نسخ رسائل الكل</button><button class="btn sec" id="pmfull">صورة للقروب</button></div>
   <div style="margin-top:10px"><button class="btn sec" data-close="1">تم</button></div>`)}
 async function copyAny(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'تم النسخ')}catch(e){openSheet(`<h4>انسخ النص</h4><p>اضغط مطولاً على النص ثم «نسخ».</p><textarea readonly>${esc(t)}</textarea><div style="margin-top:10px"><button class="btn sec" data-close="1">تم</button></div>`);setTimeout(()=>{const a=$('#sheet textarea');a&&a.select()},300)}}
@@ -1038,7 +1158,7 @@ async function startSession(teams){
   const ids=roster.filter(p=>present.has(p.id)).map(p=>p.id),names={};ids.forEach(id=>names[id]=roster.find(p=>p.id===id).name);
   const T=cfg.kind==='tour',f=fmtOf(cfg);if(!T){grp().fmt=f;await saveGroups()}
   const s={id:'s'+Date.now(),gid,created:Date.now(),startedAt:null,fmt:T?'am':(f.mode==='fixed'?'am':f.fmt),mode:T?'rot':f.mode,count:T?'pts':f.count,games:f.games,bal:!T&&f.bal,players:ids,active:ids.slice(),names,courts:cfg._c,booked:cfg._c,points:f.points,booking:cfg.booking,total:cfg._R,scores:{},done:false,schedule:[]};
-  if(T)Object.assign(s,{kind:'tour',name:cfg.tname.trim()||autoName(),roundLen:tRoundMin(f.points),subs:{}});
+  if(T)Object.assign(s,{kind:'tour',venue:(PP||(PP=ppLoad())).venue,name:cfg.tname.trim()||autoName(),roundLen:tRoundMin(f.points),subs:{}});
   if(teams){s.teams=teams.map(t=>t.slice());s.schedule=genFixed(s.teams,s.courts,cfg._R)}
   else if(s.fmt==='mex')s.schedule=genSchedule(ids,cfg._c,1).rounds.map(r=>({m:r.m,rest:r.rest}));
   else{const rt=s.bal?ratings().r:null;s.schedule=genSchedule(ids,cfg._c,cfg._R,T?400:null,rt?{rating:rt}:null).rounds.map(r=>({m:r.m,rest:r.rest}))}
@@ -1234,7 +1354,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='shtxt'){copyText(shareSheet.s);return}
   if(d.prof){profile(d.prof);return}
   if(b.id==='finish'||b.id==='finish2'){closeSheet();const s=active();if(!s)return;if(doneCount(s)<total(s)&&d.sure!=='1'){d.sure='1';b.textContent='فيه جولات ما انلعبت، اضغط مرة ثانية للتأكيد';return}
-    const c=clone(s);c.done=true;c.finishedAt=Date.now();tmr=null;tSave();present=new Set();undoSnap=clone(s);await saveSession(c);tab='board';render();window.scrollTo(0,0);toast(isT(c)?'انتهت البطولة':'انتهت الجلسة',true);return}
+    const c=clone(s);c.done=true;c.finishedAt=Date.now();if(isT(c)&&grp().reg&&grp().reg.list.length){c.reg=grp().reg.list.map(x=>Object.assign({},x));grp().reg={list:[]};await saveGroups()}tmr=null;tSave();present=new Set();undoSnap=clone(s);await saveSession(c);tab='board';render();window.scrollTo(0,0);toast(isT(c)?'انتهت البطولة':'انتهت الجلسة',true);return}
   if(b.id==='cancel'){if(d.sure!=='1'){d.sure='1';b.textContent='متأكد؟ اضغط مرة ثانية';return}const s=active();closeSheet();present=new Set(s.players);tmr=null;tSave();await delSession(s.id);return}
   if(d.del){if(d.sure!=='1'){d.sure='1';b.textContent='تأكيد الحذف';return}roster=roster.filter(p=>p.id!==d.del);present.delete(d.del);await saveRoster();return}
   if(d.ren){const p=roster.find(x=>x.id===d.ren),row=b.closest('[data-row]');row.innerHTML=`<form class="gr" data-renf="${esc(p.id)}" style="display:flex;gap:8px"><input value="${esc(p.name)}" maxlength="30" style="flex:1;border:0;background:var(--fill);border-radius:8px;padding:0 10px;font-size:17px;min-height:36px"><button class="lnk">حفظ</button></form>`;row.querySelector('input').focus();return}
