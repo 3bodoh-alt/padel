@@ -5,277 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>بادل سوشل</title>
 <meta name="claude:search" content="تطبيق لتنظيم مباريات بادل سوشل بين مجموعة أصدقاء، بوضعين: لعب حبي (أمريكانو أو مكسيكانو، مع موازنة المستويات وإعادة توزيع الجولات لو أحد تأخر أو ارتاح) ووضع بطولة بجدول مقفول وبدلاء ورسائل جدول لكل لاعب وشاشة عرض للتابلت وصورة ترتيب بهوية البطولة. تدخل النتائج بالضغط فيحسب الترتيب، مع مؤقت وسجل ومشاركة للواتساب. تصميم بطابع iOS بألوان ملعب بادل أزرق وكرة صفراء.">
-<meta name="theme-color" content="#123f8c">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="بادل سوشل">
-<style>
-@font-face{font-family:"Thmanyah Sans";src:url("thmanyah-sans-regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Thmanyah Sans";src:url("thmanyah-sans-bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:light;--court:#123f8c;--ball:#d9f23a;--bg:#f2f2f7;--card:#fff;--fill:#e9e9ee;--ink:#000;--sub:#6c6c70;--sep:rgba(60,60,67,.2);--tint:#123f8c;--onT:#fff;--red:#ff3b30;--green:#248a3d;--orange:#c96f00;--bar:rgba(249,249,251,.82);--seg:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--ink:#fff;--sub:#98989f;--sep:rgba(84,84,88,.65);--tint:#9db8ff;--onT:#0d1730;--red:#ff453a;--green:#30d158;--orange:#ff9f0a;--bar:rgba(22,22,24,.82);--seg:#636366}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--ink:#fff;--sub:#98989f;--sep:rgba(84,84,88,.65);--tint:#9db8ff;--onT:#0d1730;--red:#ff453a;--green:#30d158;--orange:#ff9f0a;--bar:rgba(22,22,24,.82);--seg:#636366}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Thmanyah Sans",-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
-input,textarea{-webkit-user-select:text;user-select:text}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<script>(function(){try{var t=localStorage.getItem('theme')||'nuqta',m=localStorage.getItem('mode')||'auto',h=document.documentElement,d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(t!=='mint')h.setAttribute('data-theme',t);if(d)h.classList.add('dark');}catch(e){}})();</script>
+<link rel="stylesheet" href="ux-kit.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<style>
-.hero{background:var(--court);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 20px 18px;background-image:linear-gradient(90deg,transparent calc(50% - .5px),rgba(255,255,255,.16) calc(50% - .5px),rgba(255,255,255,.16) calc(50% + .5px),transparent calc(50% + .5px))}
-.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;opacity:.92}
-.brand i{width:14px;height:14px;border-radius:50%;background:var(--ball);box-shadow:inset -3px 0 0 rgba(0,0,0,.08)}
-.brand b{color:var(--ball)}
-.gsel{margin-inline-start:auto;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:0 14px;min-height:34px;font-size:15px;font-weight:700}
-.hero h1{font-size:34px;line-height:1.1;margin:10px 0 0;font-weight:700}
-.bar{position:fixed;inset:0 0 auto;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;text-align:center;font-weight:700;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:.5px solid var(--sep);transform:translateY(-110%);transition:transform .2s}
-.bar.on{transform:none}
-main{max-width:720px;margin:0 auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom))}
-main{min-height:100vh;min-height:100dvh}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;color:var(--sub);margin:24px 4px 7px}
-.sh button{min-height:28px;font-size:15px;color:var(--tint);font-weight:700}
-.shb{display:flex;align-items:center;gap:6px}
-.sh .more{min-width:40px;min-height:32px;border-radius:99px;background:var(--fill);font-size:20px;line-height:1;padding:0 8px}
-.grp{background:var(--card);border-radius:12px;overflow:hidden}
-.rw{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 16px;position:relative}
-.rw+.rw::before{content:"";position:absolute;top:0;inset-inline:16px 0;border-top:.5px solid var(--sep)}
-.rw .gr{flex:1}
-.mute{color:var(--sub);font-size:15px}
-.foot{font-size:13px;color:var(--sub);margin:7px 4px 0}
-.btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:700;font-size:17px}
-.btn.pri{background:var(--ball);color:#0d1730}
-.btn.sec{background:var(--card);color:var(--tint)}
-.btn.dng{background:var(--card);color:var(--red)}
-.btn:disabled{opacity:.4}
-.btn+.btn{margin-top:10px}
-.lnk{color:var(--tint);font-weight:700;min-height:36px;font-size:16px}
-.note{background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
-</style>
-<header class="hero" id="hero"><div class="brand"><i></i><span id="bname">بادل <b>سوشل</b></span><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button></div><h1 id="ttl">اللعب</h1></header>
-<div class="bar" id="bar" aria-hidden="true">اللعب</div>
+<div class="wrap">
+<div class="hdr" id="hero"><div class="ht"><div class="brand"><i></i><span id="bname">بادل <b>سوشل</b></span></div><h1 id="ttl">اللعب</h1></div>
+<div class="hb"><span class="net-st" id="netSt"></span><button class="gsel" id="gsel" aria-label="اختر الجماعة"><span id="gname"></span> ⌄</button><button class="ibtn" id="eyeBtn" type="button" aria-label="إخفاء الأرقام" title="إخفاء الأرقام"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ibtn" id="demoBtn" type="button" aria-label="وضع التجربة" title="وضع التجربة"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button><button class="ibtn" id="setBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+<div class="tbar" id="bar" aria-hidden="true">اللعب</div>
 <main>
 <div id="note" class="note" hidden></div>
-<style>
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media(min-width:560px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{height:52px;border-radius:12px;background:var(--card);font-weight:400;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,transform .1s;border:1px solid var(--sep)}
-.tile:active{transform:scale(.96)}
-.tile[aria-pressed=true]{background:var(--court);color:#fff;font-weight:700;border-color:var(--court)}
-.tile.add{border:1.5px dashed var(--tint);color:var(--tint);font-weight:700;background:transparent}
-.addf{grid-column:span 2;display:flex;gap:6px}
-.addf input{flex:1;height:52px;border-radius:12px;border:1px solid var(--sep);background:var(--card);padding:0 12px;font-size:17px}
-.addf button{padding:0 14px;border-radius:12px;background:var(--court);color:#fff;font-weight:700}
-.stp{display:flex;align-items:center;gap:12px}
-.stp b{font-size:19px;min-width:1.6em;text-align:center}
-.pill{display:flex;background:var(--fill);border-radius:9px;overflow:hidden}
-.pill button{width:46px;min-height:34px;font-size:22px;line-height:1;font-weight:400}
-.pill button+button{border-inline-start:.5px solid var(--sep)}
-.pill button:active{background:var(--sep)}
-.pill button:disabled{opacity:.3}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--fill);border-radius:9px;padding:2px;width:200px}
-.seg button{min-height:32px;border-radius:7px;font-size:15px;font-weight:700}
-.seg button[aria-pressed=true]{background:var(--seg);box-shadow:0 2px 6px rgba(0,0,0,.12)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{background:var(--card);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:24px;line-height:1.15}
-.stat span{font-size:13px;color:var(--sub)}
-.warn{color:var(--red)}
-</style>
-<section id="v-play"></section>
-<style>
-.prog{height:6px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--court);border-radius:9px}
-:root[data-theme=dark] .prog i{background:var(--tint)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prog i{background:var(--tint)}}
-.rnd{scroll-margin-top:calc(env(safe-area-inset-top) + 60px)}
-.rhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
-.rhead h3{margin:0;font-size:20px}
-.tmr{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:99px;padding:0 6px 0 12px;min-height:36px;font-variant-numeric:tabular-nums;font-weight:700}
-.tmr button{min-height:30px;padding:0 10px;border-radius:99px;background:var(--court);color:#fff;font-size:14px}
-.tmr.late{color:var(--red)}.tmr.soon{color:var(--orange)}
-.mt{padding:6px 16px 10px}
-.mt+.mt{border-top:.5px solid var(--sep)}
-.ct{font-size:13px;color:var(--sub);margin:4px 0}
-.tm{display:flex;align-items:center;gap:12px;min-height:52px}
-.tm span{flex:1;font-weight:700;font-size:17px}
-.sc{min-width:64px;min-height:46px;border-radius:12px;background:var(--fill);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.sc.v{background:var(--court);color:#fff}
-.sc.win{background:var(--ball);color:#0d1730}
-.vs{font-size:12px;color:var(--sub);margin:-2px 0}
-.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;padding-bottom:4px}
-.side{display:flex;flex-direction:column;gap:8px;text-align:center}
-.nmz{display:flex;flex-direction:column;font-weight:700;font-size:17px;line-height:1.3;min-height:44px;justify-content:center}
-.nmz span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nmz i{font-style:normal}
-.side .sc{width:100%;min-height:52px;font-size:24px}
-.vsx{font-size:13px;color:var(--sub);padding-bottom:16px}
-.rest{padding:10px 16px;font-size:15px;color:var(--sub);border-top:.5px solid var(--sep)}
-.ract{padding:6px 16px 16px}
-.mini{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
-.ok{color:var(--green);font-weight:700}
-.chev{color:var(--sub);font-size:20px;line-height:1}
-</style>
-<section id="v-board" hidden></section>
-<style>
-.pod{display:flex;align-items:flex-end;gap:8px;padding:18px 12px 0}
-.pod div{flex:1;text-align:center}
-.pod .n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pod .p{font-size:13px;color:var(--sub);margin-bottom:6px}
-.pod .blk{border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:700;font-size:20px}
-.pod .r1 .blk{height:92px;background:var(--ball);color:#0d1730}
-.pod .r2 .blk{height:68px;background:var(--court);color:#fff}
-.pod .r3 .blk{height:50px;background:var(--fill)}
-.rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--fill);flex:none}
-.rk.k1{background:var(--ball);color:#0d1730}.rk.k2{background:var(--court);color:#fff}
-.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.sm{font-size:13px;color:var(--sub)}
-.ai{white-space:pre-wrap;padding:12px 16px;font-size:16px}
-</style>
-<section id="v-org" hidden></section>
-<section id="v-hist" hidden></section>
-<style>
-.hc{display:block;width:100%;text-align:start;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.hc .d{display:flex;justify-content:space-between;align-items:center}
-.hc .d b{font-size:17px}
-.hc .top3{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.hc .top3 span{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:99px;padding:3px 10px 3px 4px;font-size:15px}
-.hc .top3 .rk{width:22px;height:22px;font-size:12px}
-.chips{display:flex;gap:12px;font-size:13px;color:var(--sub);flex-wrap:wrap}
-.back{display:flex;align-items:center;gap:4px;color:var(--tint);font-weight:700;margin-top:10px}
-</style>
+<section id="v-play" class="page" data-pg="play"></section>
+<section id="v-board" class="page" data-pg="board" hidden></section>
+<section id="v-org" class="page" data-pg="org" hidden></section>
+<section id="v-hist" class="page" data-pg="hist" hidden></section>
 </main>
+</div>
 
-<style>
-.tabs{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;color:var(--sub);font-size:11px;font-weight:700}
-.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[aria-selected=true]{color:var(--tint)}
-.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
-.sheetbg.on{opacity:1;pointer-events:auto}
-.sheet{width:100%;max-width:560px;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s}
-.sheetbg.on .sheet{transform:none}
-.grab{width:36px;height:5px;border-radius:9px;background:var(--sep);margin:0 auto 10px}
-.sheet h4{margin:0 0 4px;font-size:17px;text-align:center}
-.sheet p{margin:0 0 12px;text-align:center;font-size:14px;color:var(--sub)}
-.nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-height:52vh;overflow:auto}
-.nums button{min-height:50px;border-radius:12px;background:var(--card);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.nums button[aria-pressed=true]{background:var(--court);color:#fff}
-.sheet textarea{width:100%;height:220px;border-radius:12px;border:1px solid var(--sep);background:var(--card);padding:12px;font-size:16px}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(30,30,32,.92);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;font-weight:700;opacity:0;transition:.2s;z-index:50;pointer-events:none;white-space:nowrap}
-.toast.on{opacity:1;transform:translateX(-50%)}
-</style>
-<nav class="tabs" role="tablist">
-<button role="tab" data-t="play" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 12h14M12 3v4.5M12 16.5V21M5 7.5h14M5 16.5h14"/></svg>اللعب</button>
-<button role="tab" data-t="board" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 21V9h6v12M3 21v-7h6M15 21v-9h6v9M2 21h20"/></svg>الترتيب</button>
-<button role="tab" data-t="hist" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>السجل</button>
-<button role="tab" data-t="org" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg>المنظّم</button>
+<nav class="tabs" id="tabs" role="tablist">
+<button role="tab" data-t="play" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 12h14M12 3v4.5M12 16.5V21M5 7.5h14M5 16.5h14"/></svg><span>اللعب</span></button>
+<button role="tab" data-t="board" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 21V9h6v12M3 21v-7h6M15 21v-9h6v9M2 21h20"/></svg><span>الترتيب</span></button>
+<button role="tab" data-t="hist" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>السجل</span></button>
+<button role="tab" data-t="org" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg><span>المنظّم</span></button>
 </nav>
-<div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="sheetbg" id="sheetbg"><div class="psh"><button class="shx" id="shx" type="button" aria-label="إغلاق">✕</button><div class="psheet" id="sheet" role="dialog" aria-modal="true"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<style>
-.sheet{max-height:88vh;overflow:auto}
-.sw{position:relative;width:51px;height:31px;border-radius:99px;background:var(--fill);flex:none;transition:background .2s;min-height:31px}
-.sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
-.sw[aria-checked=true]{background:#34c759}
-.sw[aria-checked=true]::after{transform:translateX(-20px)}
-.sw:disabled{opacity:.4}
-.seg.two{grid-template-columns:repeat(2,minmax(0,1fr));width:210px}
-.seg.wide{width:100%;margin-bottom:4px}
-.cost{width:110px;height:36px;border-radius:9px;border:0;background:var(--fill);text-align:center;font-size:17px;font-weight:700}
-.toast button{color:var(--ball);font-weight:700;margin-inline-start:14px;min-height:28px}
-.toast.act{pointer-events:auto}
-.nmb{font:inherit;font-weight:700;color:inherit;text-align:start;min-height:0;padding:0}
-.bars{display:flex;align-items:flex-end;gap:6px;height:90px;padding:10px 16px}
-.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--sub)}
-.bars i{display:block;width:60%;max-width:34px;border-radius:5px 5px 0 0;background:var(--court);margin-bottom:4px}
-:root[data-theme=dark] .bars i{background:var(--tint)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bars i{background:var(--tint)}}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kv div{background:var(--card);border-radius:12px;padding:10px;text-align:center}
-.kv b{display:block;font-size:22px}.kv span{font-size:12px;color:var(--sub)}
-.shimg{width:100%;border-radius:12px;display:block;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
-.ban{display:flex;align-items:center;gap:10px;background:#fff4c2;color:#5a4400;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
-.ban span{flex:1}.ban button{font-weight:700;color:#123f8c;min-height:36px}
-.ptiles .tile{height:44px;font-size:15px}
-.ptiles .tile[aria-pressed=true]{background:#248a3d;border-color:#248a3d}
-.pend{padding:14px 16px;color:var(--sub);font-size:15px}
-.kseg{margin-top:14px}
-.tin{width:150px;height:36px;border-radius:9px;border:0;background:var(--fill);padding:0 10px;font-size:16px;text-align:start}
-.tin[type=time]{width:120px;text-align:center}
-.przr .rk{flex:none}
-.przr .tin{flex:1;width:auto}
-.subt{display:block;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nmz .sbn{color:var(--orange)}
-.prz{font-size:13px;font-weight:700;color:var(--tint);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;background:var(--fill);color:var(--sub);margin-inline-start:6px;vertical-align:middle}
-.tag.out{background:var(--red);color:#fff}
-.ptiles .tile[data-rst][aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
-.tile .subt{font-size:11px}.tile:has(.subt){height:auto;min-height:52px;padding:6px 8px;white-space:normal}
-.pmtxt{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.55;-webkit-user-select:text;user-select:text;max-height:42vh;overflow:auto}
-.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.pchips button{min-height:36px;padding:0 12px;border-radius:99px;background:var(--card);font-size:15px;border:1px solid var(--sep)}
-.pchips button[aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court);font-weight:700}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin:0}
-.wnr{font-weight:700;font-size:17px;margin:8px 0}
-.shimg.story{max-height:62vh;width:auto;max-width:100%;margin:0 auto}
-html.lvon,html.lvon body{overflow:hidden}
-.live{position:fixed;inset:0;z-index:60;background:#0b1a2b;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
-.live[hidden]{display:none}
-.lvtop{display:flex;align-items:center;gap:12px;padding:10px 14px}
-.lvtop h3{margin:0;font-size:24px;white-space:nowrap}.lvtop h3 small{font-size:16px;opacity:.6;font-weight:400}
-.lvtabs{display:flex;gap:8px;flex:1;overflow-x:auto;justify-content:center}
-.lvtabs button{min-height:44px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:700;white-space:nowrap;font-size:17px}
-.lvtabs button[aria-pressed=true]{background:#d9f23a;color:#0d1730}
-.lvx{min-height:44px;min-width:44px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:700;font-size:18px}
-.lvmain{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px;min-height:0}
-.lvside{border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:14px;min-height:0;overflow:hidden;color:#fff;transition:filter .1s,transform .08s}
-.lvside.t0{background:#123f8c}.lvside.t1{background:#7a2f18}
-.lvside:active{transform:scale(.985);filter:brightness(1.15)}
-.lvside:disabled{opacity:1;filter:saturate(.6)}
-.lvn{font-size:clamp(20px,3.6vw,42px);font-weight:700;line-height:1.2;text-align:center}
-.lvn small{display:block;font-size:.5em;font-weight:400;opacity:.7}
-.lvn .srv{color:#d9f23a}.lvn .srv::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#d9f23a;margin-inline-end:.3em;vertical-align:.08em}
-.lvs{font-size:clamp(96px,34vh,340px);font-weight:700;line-height:.9;font-variant-numeric:tabular-nums}
-@media (max-aspect-ratio:1/1){.lvmain{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.lvs{font-size:clamp(80px,17vh,220px)}.lvtop h3 small{display:none}}
-.lvbot{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.lvbot .info{flex:1;text-align:center;font-size:clamp(17px,2.4vw,26px);font-weight:700}
-.lvbot button{min-height:52px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:17px;white-space:nowrap}
-.lvbot button:disabled{opacity:.35}
-.lvbot .go{background:#d9f23a;color:#0d1730}
-.lvalert{color:#d9f23a;animation:lvp 1s ease-in-out infinite}
-@keyframes lvp{50%{opacity:.55}}
-.lvbetween{flex:1;overflow:auto;padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start;color:var(--ink)}
-.lvbetween .sh{color:rgba(255,255,255,.7)}
-.lvbetween .rw{font-size:19px;min-height:54px}.lvbetween .sh{font-size:16px}
-@media (max-aspect-ratio:1/1){.lvbetween{grid-template-columns:1fr}}
-.orow{width:100%;text-align:start}
-a.rw{color:var(--tint);text-decoration:none;font-weight:700}
-.rg{gap:8px;padding-inline:12px}.rg .gr b{font-weight:700}
-.paid{min-height:34px;padding:0 10px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
-.paid.on{background:#248a3d;color:#fff}.paid:disabled{opacity:1;background:var(--court);color:#fff}
-.wab{min-height:34px;padding:0 10px;border-radius:99px;background:#25d36622;color:#128c4a;font-size:14px;font-weight:700}
-.rgx{min-height:34px;min-width:30px;color:var(--sub);font-size:15px}
-.tag.fr{background:var(--court);color:#fff}
-.vb{display:block;min-height:28px;font-size:13px;font-weight:700;color:var(--orange);text-align:start}
-.tplx{background:none;max-height:none}.orow:disabled{opacity:.45}
-.ppv{background:#10263B;border-radius:14px;padding:10px;display:flex;justify-content:center}
-.ppv .shimg{width:auto;max-width:100%;max-height:52vh;border-radius:8px}
-.ppv.sm2 .shimg{max-height:56vh}
-.ppv.multi{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;justify-content:flex-start}.ppv.multi .shimg{flex:0 0 auto;max-height:50vh;max-width:80%;scroll-snap-align:center}
-.ppbox{padding:4px 0}
-.ppg{padding:10px 14px 4px}.ppg+.ppg{border-top:.5px solid var(--sep)}
-.ppl{font-size:13px;color:var(--sub);margin-bottom:8px}
-.ppdate{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:44px;border-radius:12px;background:var(--fill);padding:0 14px;margin-bottom:8px;font-weight:700;color:var(--tint)}.ppdate::after{content:'📅'}.ppdate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.ppg .pchips{margin-bottom:6px}
-.ppmore{margin-top:12px}.ppmore summary{font-size:15px;color:var(--tint);font-weight:700;padding:8px 4px;cursor:pointer}
-.attf{display:flex;gap:6px;margin-top:8px}.attf input{flex:1;height:44px;border-radius:12px;border:1px solid var(--sep);background:var(--card);padding:0 12px;font-size:16px}.attf button{padding:0 14px;border-radius:12px;background:var(--court);color:#fff;font-weight:700}
-</style>
+<script src="ux-kit.js"></script>
 <script src="sched.js"></script>
 <script>
 {
@@ -320,7 +84,7 @@ async function saveRoster(){grp().roster=roster;await saveGroups();render();if($
 async function saveSession(s){if(!s.gid)s.gid=gid;const i=allSessions.findIndex(x=>x.id===s.id);if(i<0)allSessions.unshift(s);else allSessions[i]=s;applyGroup();if(db)await db.doc('sessions/'+s.id).set(s);else lsSave();render()}
 async function delSession(id){allSessions=allSessions.filter(s=>s.id!==id);applyGroup();if(db)await db.doc('sessions/'+id).delete();else lsSave();render()}
 function note(t){const n=$('#note');n.textContent=t;n.hidden=!t}
-function toast(t,undo){const e=$('#toast');e.innerHTML=esc(t)+(undo?'<button id="undo">تراجع</button>':'');e.classList.toggle('act',!!undo);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on','act');if(undo)undoSnap=null},undo?5000:1800)}
+function toast(t,undo){if(window.UX){if(window.APPUX)APPUX.toasted(t,!!undo);if(undo)UX.undo(t,()=>{const b=document.createElement('button');b.id='undo';b.hidden=true;document.body.append(b);b.click();b.remove()});else UX.toast(t);return}const e=$('#toast');e.innerHTML=esc(t)+(undo?'<button id="undo">تراجع</button>':'');e.classList.toggle('act',!!undo);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on','act');if(undo)undoSnap=null},undo?5000:1800)}
 function safeRender(){const a=document.activeElement;if(a&&a.tagName==='INPUT'&&$('main').contains(a)){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){pendingRender=false;render()}},50));
 
@@ -428,8 +192,9 @@ function wake(){const want=!!active()&&document.visibilityState==='visible';
 document.addEventListener('visibilitychange',wake);
 
 /* ---------- render ---------- */
-function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+function render(){render0();if(window.APPUX)APPUX.after(tab)}
+function render0(){
+  document.querySelectorAll('.tabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===tab);b.classList.toggle('on',b.dataset.t===tab)});
   ['play','board','hist','org'].forEach(id=>{const v=$('#v-'+id);v.hidden=id!==tab;if(id!==tab)v.innerHTML=''});
   $('#ttl').textContent=TITLES[tab];$('#bar').textContent=TITLES[tab]+(groups.length?' · '+grp().name:'');const gb=$('#gname');if(gb)gb.textContent=groups.length?grp().name:'الجماعات';{const bn=groups.length&&(grp().brand||{}).name;$('#bname').innerHTML=bn?'<b>'+esc(bn)+'</b>':'بادل <b>سوشل</b>'}
   if(mode==='wait'){$('#v-'+tab).innerHTML='<p class="mute" style="margin:20px 4px">جاري التحميل…</p>';return}
@@ -446,7 +211,7 @@ function onboard(){return `<div class="sh"><span>أهلاً فيك</span></div>
   <div style="padding:6px 16px 16px"><button class="btn pri">أنشئ الجماعة</button></div></form></div>
   ${db?'':`<div class="sh"><span>عندك نسخة احتياطية؟</span></div><div class="grp"><label class="rw" style="cursor:pointer"><span class="lnk" style="display:flex;align-items:center">استرجاع نسخة</span><input type="file" id="restore" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`}`}
 const kindSeg=()=>`<div class="seg two wide kseg">${[['friendly','لعب حبي'],['tour','بطولة']].map(([k,l])=>`<button data-kind="${k}" aria-pressed="${cfg.kind===k}">${l}</button>`).join('')}</div>`;
-const tilesHTML=()=>`<div class="tiles">${roster.map(p=>`<button class="tile" data-p="${esc(p.id)}" aria-pressed="${present.has(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="addf2"><input id="newn2" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="tile add" id="addtile">+ إضافة</button>'}</div>`;
+const tilesHTML=()=>`<div class="chips ngrid">${roster.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${present.has(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="addf2"><input id="newn2" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="chip nadd" id="addtile">+ إضافة</button>'}</div>`;
 function rTour(){
   const n=present.size,maxC=Math.max(1,Math.floor(n/4)),c=cfg.courts?Math.min(cfg.courts,maxC):maxC,P=cfg.points,rm=tRoundMin(P);
   const N=Math.max(n,4),R=cfg.rounds||tourRounds(N,c,cfg.booking,P);
@@ -511,7 +276,7 @@ function rSetup(){
 
 function scoreBtns(s,ri,mi,ti){const k=ri+'_'+mi,sc=drafts[k]||s.scores[k],v=sc&&sc[ti]!=null&&sc[ti]!==''?sc[ti]:null,o=sc?sc[1-ti]:null;
   const cls=v==null?'':(o!=null&&v>o?'win':'v');return `<button class="sc ${cls}" data-pick="${k}" data-i="${ti}" aria-label="نقاط الفريق">${v==null?'—':v}</button>`}
-const side=(s,t,ri)=>t.map(id=>{const sb=subOf(s,ri,id);return sb?`<span class="sbn">${esc(sb.n)}<i class="subt">بدل ${esc(nm(s,id))}</i></span>`:`<span>${esc(nm(s,id))}</span>`}).join('');
+const side=(s,t,ri)=>t.map(id=>{const sb=subOf(s,ri,id);return sb?`<span class="sbn">${esc(sb.n)}<i class="stx">بدل ${esc(nm(s,id))}</i></span>`:`<span>${esc(nm(s,id))}</span>`}).join('');
 function matchHTML(s,ri){const r=s.schedule[ri];return r.m.map((m,mi)=>`<div class="mt"><div class="ct">ملعب ${mi+1}</div>
   <div class="duel"><div class="side"><div class="nmz">${side(s,m[0],ri)}</div>${scoreBtns(s,ri,mi,0)}</div><div class="vsx">ضد</div><div class="side"><div class="nmz">${side(s,m[1],ri)}</div>${scoreBtns(s,ri,mi,1)}</div></div></div>`).join('')+(r.rest.length?`<div class="rest">راحة: ${r.rest.map(id=>esc(nm(s,id))).join('، ')}</div>`:'')}
 function rPlay(){
@@ -607,10 +372,10 @@ function rHist(){
   $('#v-hist').innerHTML=done.length?kseg+(histKind==='tour'?tourStatsHTML(list):leagueHTML())+`<div class="sh"><span>${histKind==='tour'?'البطولات':'الجلسات'}</span></div>`+(list.length?'':'<p class="mute" style="margin:8px 4px">ما فيه شي هنا بعد.</p>')+list.map(s=>{const {arr,eq}=rankFor(s);if(isT(s)){const w=arr.find(o=>o.mp&&!o.out);return `<button class="hc" data-hopen="${esc(s.id)}">
     <div class="d"><b>${esc(s.name||'بطولة')}</b><span class="chev">‹</span></div><div class="sm">${fmtDate(s.created,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
     ${w?`<div class="wnr">🏆 ${esc(ename(s,w))} <span class="sm">${evalue(s,w,eq)}</span></div>`:''}
-    <div class="chips"><span>${s.players.length} لاعبين</span><span>${doneCount(s)} جولات</span><span>${s.points} نقطة</span></div></button>`}return `<button class="hc" data-hopen="${esc(s.id)}">
+    <div class="hmeta"><span>${s.players.length} لاعبين</span><span>${doneCount(s)} جولات</span><span>${s.points} نقطة</span></div></button>`}return `<button class="hc" data-hopen="${esc(s.id)}">
     <div class="d"><b>${isT(s)?esc(s.name||'بطولة')+' · ':''}${fmtDate(s.created)}</b><span class="chev">‹</span></div>
     <div class="top3">${arr.slice(0,3).filter(o=>o.mp).map((o,i)=>`<span><i class="rk ${i<2?'k'+(i+1):''}" style="font-style:normal">${i+1}</i>${esc(ename(s,o))}</span>`).join('')}</div>
-    <div class="chips"><span>${s.players.length} لاعبين</span><span>${doneCount(s)} جولات</span><span>${esc(fmtLabel(s))}</span></div></button>`}).join('')+(histKind==='tour'&&list.length?`<div class="sh"><span>تصدير</span></div><div class="two"><button class="btn sec" id="tcsv">ملف CSV</button><button class="btn sec" id="tcopy">نسخ الجدول</button></div><p class="foot">كل البطولات بترتيب كل لاعب، يفتح في Excel أو Google Sheets.</p>`:'')
+    <div class="hmeta"><span>${s.players.length} لاعبين</span><span>${doneCount(s)} جولات</span><span>${esc(fmtLabel(s))}</span></div></button>`}).join('')+(histKind==='tour'&&list.length?`<div class="sh"><span>تصدير</span></div><div class="two"><button class="btn sec" id="tcsv">ملف CSV</button><button class="btn sec" id="tcopy">نسخ الجدول</button></div><p class="foot">كل البطولات بترتيب كل لاعب، يفتح في Excel أو Google Sheets.</p>`:'')
     :'<p class="mute" style="margin:24px 4px">ما فيه جلسات منتهية بعد. لما تنهي جلسة تظهر هنا.</p>';
 }
 
@@ -1031,7 +796,7 @@ function regPage(){const R=regOf(),cap=regCap(),P=PP||(PP=ppLoad()),d=ppDate(P.d
   <div class="stats"><div class="stat"><b>${inn.length}/${cap}</b><span>مسجلين</span></div><div class="stat"><b>${paid}</b><span>دفعوا</span></div><div class="stat"><b>${wait.length}</b><span>انتظار</span></div></div>
   <div class="sh"><span>المقاعد</span></div><div class="grp">${inn.map(rowE).join('')||'<div class="pend">اضغط على أسماء اللي يسجلون تحت، بترتيب تسجيلهم.</div>'}</div>
   ${wait.length?`<div class="sh"><span>قائمة الانتظار</span></div><div class="grp">${wait.map((e,i)=>rowE(e,cap+i)).join('')}</div><p class="foot">إذا أحد من المقاعد انشال، أول واحد في الانتظار يطلع مكانه تلقائياً.</p>`:''}
-  <div class="sh"><span>سجّل لاعب</span></div><div class="tiles">${avail.map(p=>`<button class="tile" data-rgadd="${esc(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="rgaddf"><input id="rgnew" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="tile add" id="rgaddtile">+ لاعب جديد</button>'}</div>
+  <div class="sh"><span>سجّل لاعب</span></div><div class="chips ngrid">${avail.map(p=>`<button class="chip" data-rgadd="${esc(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="rgaddf"><input id="rgnew" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="chip nadd" id="rgaddtile">+ لاعب جديد</button>'}</div>
   <div style="margin-top:22px"><button class="btn pri" id="rggo" ${inn.length>=4?'':'disabled'}>ولّد جدول البطولة بالمسجلين (${inn.length})</button>
   ${inn.length-paid>0&&inn.length>=4?`<p class="foot" style="text-align:center">${inn.length-paid} ما دفعوا للحين.</p>`:''}
   <button class="btn sec" data-org="seats">صورة باقي مقاعد (${Math.max(0,cap-inn.length)})</button><button class="btn sec" data-org="tpl">الرسائل الجاهزة</button>${L.length?'<button class="btn dng" id="rgclear">تصفير القائمة</button>':''}</div>
@@ -1111,7 +876,7 @@ const TCOL=['#123f8c','#248a3d','#c96f00','#8e3ab8','#b0303a','#0f7c8c','#5a4400
 function lastTeams(){const ids=new Set(present);const s=sessions.find(x=>x.mode==='fixed'&&x.teams&&x.teams.length);if(!s)return null;const t=s.teams.filter(t=>t.every(id=>ids.has(id)));return t.length?t.map(x=>x.slice()):null}
 function teamSheet(){const ids=roster.filter(p=>present.has(p.id)).map(p=>p.id),ti=id=>tb.pairs.findIndex(t=>t.includes(id)),done=tb.pairs.length*2===ids.length,lt=lastTeams();
   openSheet(`<h4>كوّن الفرق</h4><p>${tb.pick?'اختر زميله':'اضغط على لاعبين يصيرون فريق، واضغط على فريق لفكّه.'}</p>
-  <div class="tiles">${ids.map(id=>{const i=ti(id);return `<button class="tile" data-tb="${esc(id)}" style="${i>=0?`background:${TCOL[i%TCOL.length]};border-color:${TCOL[i%TCOL.length]};color:#fff;font-weight:700`:tb.pick===id?'border:2px solid var(--tint);font-weight:700':''}">${esc(nm(null,id))}${i>=0?` <span style="opacity:.75;font-size:13px">${i+1}</span>`:''}</button>`}).join('')}</div>
+  <div class="chips ngrid">${ids.map(id=>{const i=ti(id);return `<button class="chip" data-tb="${esc(id)}" style="${i>=0?`background:${TCOL[i%TCOL.length]};border-color:${TCOL[i%TCOL.length]};color:#fff;font-weight:700`:tb.pick===id?'border:2px solid var(--tint);font-weight:700':''}">${esc(nm(null,id))}${i>=0?` <span style="opacity:.75;font-size:13px">${i+1}</span>`:''}</button>`}).join('')}</div>
   <p class="foot" style="text-align:center">${tb.pairs.length} من ${ids.length/2} فرق</p>
   <div class="row" style="display:grid;grid-template-columns:${lt?'1fr 1fr':'1fr'};gap:8px;margin-top:6px"><button class="btn sec" id="tbrand" style="margin:0">وزّع عشوائياً</button>${lt?'<button class="btn sec" id="tblast" style="margin:0">نفس فرق آخر مرة</button>':''}</div>
   <div style="margin-top:10px"><button class="btn pri" id="tbgo" ${done?'':'disabled'}>ابدأ</button><button class="btn sec" data-close="1">رجوع</button></div>`)}
@@ -1128,23 +893,23 @@ function attSheet(){const s=active();attSel=attSel||new Set(act(s));restSel=rest
   const here=roster.filter(p=>attSel.has(p.id));
   openSheet(`<h4>تعديل الحاضرين</h4><p>${s.fmt==='mex'?'التغيير يطبق من الجولة الجاية.':'الجولات اللي انلعبت تظل محفوظة، والجولات الباقية ينعاد توزيعها.'}</p>
   <div class="sh" style="margin-top:4px"><span>مين حاضر (اضغط على اللي وصل أو مشى)</span></div>
-  <div class="tiles">${roster.map(p=>`<button class="tile" data-att="${esc(p.id)}" aria-pressed="${attSel.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>
+  <div class="chips ngrid">${roster.map(p=>`<button class="chip" data-att="${esc(p.id)}" aria-pressed="${attSel.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>
   <form class="attf" id="attaddf"><input id="attnew" placeholder="لاعب جديد وصل" maxlength="30" enterkeyhint="done" aria-label="اسم لاعب جديد"><button>أضف</button></form>
   ${here.length?`<div class="sh"><span>مين يبي يرتاح الجولة الجاية بس</span></div>
-  <div class="tiles ptiles">${here.map(p=>`<button class="tile" data-rst="${esc(p.id)}" aria-pressed="${restSel.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:''}
+  <div class="chips ngrid ptiles">${here.map(p=>`<button class="chip" data-rst="${esc(p.id)}" aria-pressed="${restSel.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>`:''}
   <p class="foot" style="text-align:center">${n<4?'لازم 4 حاضرين على الأقل':nx<4?'لازم 4 يلعبون الجولة الجاية على الأقل':`${n} حاضرين · ${c} ${c>1?'ملاعب':'ملعب'}${restSel.size?` · الجولة الجاية ${cn*4} يلعبون على ${cn} ${cn>1?'ملاعب':'ملعب'}`:''}`}</p>
   <div style="margin-top:10px"><button class="btn pri" id="attok" ${n<4||nx<4?'disabled':''}>طبّق وأعد التوزيع</button><button class="btn sec" data-close="1">إلغاء</button></div>`)}
 function subSheet(){const s=active(),cur=Math.max(0,curRound(s));subSel=subSel||{ri:cur,id:null,w:false,name:''};const ri=subSel.ri,r=s.schedule[ri];
   if(!subSel.id){const inR=r.m.flatMap(m=>m.flat());
     openSheet(`<h4>بديل في الجولة ${ri+1}</h4><p>مين غايب أو تأخر؟ الجدول ما يتغير، والبديل يلعب مكانه.</p>
-    <div class="tiles">${inR.map(id=>{const sb=subOf(s,ri,id);return `<button class="tile" data-subp="${esc(id)}" style="${sb?'border:2px solid var(--orange)':''}">${esc(nm(s,id))}${sb?`<i class="subt">بداله ${esc(sb.n)}</i>`:''}</button>`}).join('')}</div>
+    <div class="chips ngrid">${inR.map(id=>{const sb=subOf(s,ri,id);return `<button class="chip" data-subp="${esc(id)}" style="${sb?'border:2px solid var(--orange)':''}">${esc(nm(s,id))}${sb?`<i class="stx">بداله ${esc(sb.n)}</i>`:''}</button>`}).join('')}</div>
     <p class="foot" style="text-align:center">نتيجة البديل تنحسب للاعب الأصلي كأنه لعب، والشريك والخصوم ياخذون نقاطهم عادي.</p>
     <div style="margin-top:10px"><button class="btn sec" data-close="1">إلغاء</button></div>`);return}
   const id=subSel.id,sb=subOf(s,ri,id),others=roster.filter(p=>!s.players.includes(p.id));
   openSheet(`<h4>${esc(nm(s,id))} · الجولة ${ri+1}</h4><p>${sb?`حالياً يلعب بداله ${esc(sb.n)}.`:'اختر البديل، أو اكتب اسمه.'}</p>
   <div class="seg two wide">${[[0,'هالجولة بس'],[1,'انسحب من البطولة']].map(([k,l])=>`<button data-subw="${k}" aria-pressed="${subSel.w===!!k}">${l}</button>`).join('')}</div>
   <p class="foot" style="text-align:center;margin-bottom:10px">${subSel.w?'البديل يكمل مكانه كل الجولات الباقية، واللاعب ما ياخذ نقاط عنها وينزل آخر الترتيب.':`نتيجة البديل في هالجولة تنحسب لـ${esc(nm(s,id))}، ويرجع يلعب الجولة الجاية.`}</p>
-  <div class="tiles ptiles">${['المنظم',...others.map(p=>p.name)].map(x=>`<button class="tile" data-subn="${esc(x)}" aria-pressed="${subSel.name===x}">${esc(x)}</button>`).join('')}</div>
+  <div class="chips ngrid ptiles">${['المنظم',...others.map(p=>p.name)].map(x=>`<button class="chip" data-subn="${esc(x)}" aria-pressed="${subSel.name===x}">${esc(x)}</button>`).join('')}</div>
   <form class="attf" id="subf"><input id="subname" placeholder="اسم بديل ثاني" maxlength="30" enterkeyhint="done" aria-label="اسم البديل" value="${['المنظم',...others.map(p=>p.name)].includes(subSel.name)?'':esc(subSel.name)}"></form>
   <div style="margin-top:12px"><button class="btn pri" id="subok" ${subSel.name?'':'disabled'}>ثبّت البديل</button>${sb?`<button class="btn dng" id="subrm">رجّع ${esc(nm(s,id))}${sb.w?' للبطولة':''}</button>`:''}<button class="btn sec" id="subback">رجوع</button></div>`)}
 function pmText(s,id){const L=[],cnt={},mates=new Set();
@@ -1443,7 +1208,14 @@ if(!inClaude){
     try{const sm=await window.claude.use('sample');if(sm){sample=sm;if(tab==='board')safeRender()}}catch(e){}
   })();
 }
+/* واجهة صغيرة لملف app-ux.js (الشكل والتجربة بس) */
+window.APP={get tab(){return tab},get orgPage(){return orgPage},get db(){return db},DEMO,render,openSheet,closeSheet,toast,identSheet,rosterSheet,groupSheet,setDemo,backup,
+  get unpaid(){try{const g=grp(),L=(g&&g.reg&&g.reg.list)||[];return L.slice(0,regCap()).filter(e=>!(e.paid||e.free)).length}catch(e){return 0}},
+  go(t,op){tab=t;if(op!==undefined)orgPage=op;render();window.scrollTo(0,0)},
+  snap(){return JSON.stringify({groups,allSessions})},
+  restore(j){const o=JSON.parse(j);groups=o.groups;allSessions=o.allSessions;applyGroup();lsSave();render()}};
 }
 </script>
+<script src="app-ux.js"></script>
 </body>
 </html>

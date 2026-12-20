@@ -1,13 +1,28 @@
-const CACHE='padel-v25';
-const FILES=['./','index.html','sched.js','manifest.webmanifest','thmanyah-sans-regular.woff2','thmanyah-sans-bold.woff2','icon-192.png','icon-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:'reload'}).then(r=>{if(r.ok)return c.put(f,r)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  const req=e.request;if(req.method!=='GET'||new URL(req.url).origin!==location.origin)return;
-  const html=req.mode==='navigate'||/\.(html|js)$/.test(new URL(req.url).pathname);
-  if(html){ // network first, fall back to cache when offline
-    e.respondWith(fetch(req,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(req,cp))}return res}).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));
-  }else{
-    e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(req,cp))}return res})));
+/* فتح سريع وبدون نت (من sw-template.js): الشبكة أولًا، ولو ما ردّت خلال ثانيتين يفتح من الذاكرة. غيّر V مع كل نشر */
+const V = 'padel-v26';
+const SHELL = ['./', 'index.html', 'ux-kit.css', 'ux-kit.js', 'app.css', 'app-ux.js', 'sched.js', 'manifest.webmanifest', 'thmanyah-sans-regular.woff2', 'thmanyah-sans-bold.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const SHELL_URLS = new Set(SHELL.map(u => new URL(u, self.location).href.replace(/[?#].*$/, '')));
+const fromMem = new Set();
+const CACHE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  if (u.origin === location.origin) {
+    const shell = SHELL_URLS.has(u.origin + u.pathname);
+    const net = fetch(new Request(e.request.url, {cache: 'no-cache', credentials: 'same-origin'})).then(r => { if (r.ok && !shell) { const c = r.clone(); e.waitUntil(caches.open(V).then(x => x.put(e.request, c))); } return r; });
+    const cached = () => caches.match(e.request, {ignoreSearch: true}).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined));
+    e.waitUntil(net.catch(() => {}));
+    const nav = e.request.mode === 'navigate';
+    if (!nav && fromMem.has(e.clientId)) { e.respondWith(cached().then(r => r || net)); return; }
+    e.respondWith(new Promise(res => {
+      let done = false; const ok = r => { if (!done) { done = true; res(r); } };
+      const mem = r => { if (nav && !done) fromMem.add(e.resultingClientId); ok(r); };
+      const t = setTimeout(() => cached().then(r => { if (r) mem(r); }), 2000);
+      net.then(r => { clearTimeout(t); ok(r); }, () => { clearTimeout(t); cached().then(r => r ? mem(r) : ok(Response.error())); });
+    }));
+  } else if (CACHE_HOSTS.includes(u.hostname)) {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(e.request, c)); return res; })));
   }
 });
