@@ -82,7 +82,7 @@ function demoData(){const N=['علي','باقر','حسن','حسين','صادق',
 function setDemo(on){try{if(on){localStorage.setItem('padel-demo','1');if(!localStorage.getItem('padel-demo-v2'))localStorage.setItem('padel-demo-v2',JSON.stringify(demoData()))}else localStorage.removeItem('padel-demo')}catch(e){}location.reload()}
 function migrate(d){if(Array.isArray(d.groups))return{groups:d.groups,sessions:d.sessions||[]};if(Array.isArray(d.roster))return{groups:defaultGroups(d.roster),sessions:(d.sessions||[]).map(x=>({...x,gid:x.gid||'g1'}))};return{groups:[],sessions:[]}}
 function lsLoad(){try{const raw=localStorage.getItem(LS);const m=migrate(raw?JSON.parse(raw):{});groups=m.groups;allSessions=m.sessions;if(!raw||!JSON.parse(raw).groups)lsSave()}catch(e){groups=defaultGroups();allSessions=[]}applyGroup()}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({v:3,groups,sessions:allSessions}))}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({v:3,groups,sessions:allSessions}))}catch(e){}if(typeof acSoon==='function')acSoon()}
 async function saveGroups(){if(db)await db.doc('app/groups').set({groups});else lsSave()}
 async function saveRoster(){grp().roster=roster;await saveGroups();render();if($('#sheetbg').classList.contains('on')&&$('#sheet [data-roster]'))rosterSheet()}
 async function saveSession(s){if(!s.gid)s.gid=gid;const i=allSessions.findIndex(x=>x.id===s.id);if(i<0)allSessions.unshift(s);else allSessions[i]=s;applyGroup();if(db)await db.doc('sessions/'+s.id).set(s);else lsSave();render()}
@@ -493,7 +493,7 @@ function ppLoad(){let p={};try{p=JSON.parse(localStorage.getItem(LPP)||'{}')}cat
   const P=Object.assign({title:'بطولة نقطة',date:ppNextSat(),tstart:'6:00',tdur:90,time:'6:00 – 7:30 مساءً',venue:'رك بادل، الملاعب الخارجية',level:'C',fee:'50 ريال',prize:'100 ريال',prize2:'مشاركة مجانية في بطولة جاية',players:'8',fmt:'أمريكانو',left:'3',
     brand:'نقطة',tag:'سوشل بادل',handle:'@NuqtaPadel',wa:'0543670178',pay:'0563452742'},p);
   if(!P.date||P.date<ymdOf(new Date()))P.date=ppNextSat();return P}
-let PP=null;const ppSave=()=>{try{localStorage.setItem(LPP,JSON.stringify(PP))}catch(e){}};
+let PP=null;const ppSave=()=>{try{localStorage.setItem(LPP,JSON.stringify(PP))}catch(e){}if(typeof acSoon==='function')acSoon()};
 /* one identity for every image: stored on the group (synced), falls back to the old posts settings */
 function ident(){const b=(groups.length&&grp().brand)||{},P=PP||(PP=ppLoad()),pick=(k,pk)=>b[k]!=null?b[k]:P[pk];
   return{name:(b.name||P.brand||'نقطة').trim(),tag:(pick('tag','tag')||'').trim(),handle:(pick('handle','handle')||'').trim(),wa:(pick('wa','wa')||'').trim(),pay:(pick('pay','pay')||'').trim()}}
@@ -1275,13 +1275,88 @@ function joinSheet(){openSheet(`<h4>الانضمام بكود</h4><p>اكتب ا
 setInterval(syTick,VIEWC?8000:3000);document.addEventListener('click',()=>setTimeout(syTick,350));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syTick()});addEventListener('online',syTick);
 
+
+/* ---------- مزامنة كل البيانات بين أجهزة المنظّم (مفتاح خاص + كود ربط) ---------- */
+const FSR=()=>SYB().replace(/t\/$/,'');
+let AC=null;if(!GUEST&&!DEMO){try{AC=JSON.parse(localStorage.getItem('padel-acct')||'null')}catch(e){}}
+const acSave=()=>{try{if(AC)localStorage.setItem('padel-acct',JSON.stringify(AC));else localStorage.removeItem('padel-acct')}catch(e){}};
+const acNet={ok:null,at:0,busy:false,again:false};let acT=null;
+function acSoon(){if(!AC)return;clearTimeout(acT);acT=setTimeout(acTick,1200)}
+const hsh=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return (x>>>0).toString(36)+'.'+s.length};
+const bq=id=>'`'+String(id).replace(/[`\\]/g,c=>'\\'+c)+'`';
+function acLocal(){const o={};groups.forEach(g=>o['g:'+g.id]=JSON.stringify(g));allSessions.forEach(s=>o['s:'+s.id]=JSON.stringify(s));let pp=null;try{pp=localStorage.getItem(LPP)}catch(e){}if(pp)o.pp=pp;return o}
+function acScan(){const L=acLocal(),now=Date.now();
+  Object.entries(L).forEach(([id,j])=>{const x=hsh(j);if(AC.hash[id]!==x){AC.hash[id]=x;AC.dirty[id]=now}});
+  Object.keys(AC.hash).forEach(id=>{if(!(id in L)&&AC.hash[id]!=='-'){AC.hash[id]='-';AC.dirty[id]=now}});return L}
+async function acGet(path){const r=await fetch(FSR()+path,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);return r.json()}
+async function acPatch(path,fields,paths){const q=paths.map(x=>'updateMask.fieldPaths='+encodeURIComponent(x)).join('&');const r=await fetch(FSR()+path+'?'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields})});if(!r.ok)throw new Error('patch '+r.status)}
+const fv=x=>x&&x.stringValue!=null?x.stringValue:'',fm=x=>(x&&x.mapValue&&x.mapValue.fields)||{};
+async function acTick(){if(!AC||!SYB())return;if(acNet.busy){acNet.again=true;return}acNet.busy=true;let ch=false;
+  try{
+    const K=AC.k,L=acScan();
+    if(AC.pair){if(AC.pair.e<Date.now()){await acPatch('p/'+AC.pair.c,{},['k','e']).catch(()=>{});AC.pair=null}else{const pd=await acGet('p/'+AC.pair.c).catch(()=>1);if(pd!==1&&!fv(((pd||{}).fields||{}).k)){AC.pair=null;toast('انربط جهاز جديد ✓');if($('#sheet .sycode'))acSheet()}}}
+    const doc=await acGet('a/'+K),f=(doc&&doc.fields)||{},R={};
+    const ORD={};Object.entries(fm(f.g)).forEach(([id,v])=>{try{R['g:'+id]=JSON.parse(fv(v));ORD[id]=R['g:'+id].o}catch(_){}});
+    Object.entries(fm(f.ix)).forEach(([id,v])=>{const t=+fv(v);R['s:'+id]={t:Math.abs(t),del:t<0}});
+    if(f.pp)try{R.pp=JSON.parse(fv(f.pp))}catch(_){}
+    for(const [id,r] of Object.entries(R)){if(!(r.t>(AC.known[id]||0)))continue;if(AC.dirty[id]&&AC.dirty[id]>r.t)continue;
+      let j=null;
+      if(r.del||r.d==='-'){j=null}
+      else if(id.startsWith('s:')){const sd=await acGet('a/'+K+'/s/'+encodeURIComponent(id.slice(2)));j=sd?fv((sd.fields||{}).d):null;if(!j)continue}
+      else j=r.d;
+      const x=id.slice(2);
+      if(id.startsWith('g:')){const i=groups.findIndex(g=>g.id===x);if(j==null){if(i>=0)groups.splice(i,1)}else{const g=JSON.parse(j);if(i>=0)groups[i]=g;else groups.push(g)}}
+      else if(id.startsWith('s:')){const i=allSessions.findIndex(s=>s.id===x);if(j==null){if(i>=0)allSessions.splice(i,1)}else{const s=JSON.parse(j);if(i>=0)allSessions[i]=s;else allSessions.unshift(s)}}
+      else if(id==='pp'){try{if(j==null)localStorage.removeItem(LPP);else localStorage.setItem(LPP,j)}catch(e){}PP=null}
+      AC.known[id]=r.t;AC.hash[id]=j==null?'-':hsh(j);delete AC.dirty[id];ch=true}
+    if(ch){groups.sort((a,b)=>(ORD[a.id]??1e9)-(ORD[b.id]??1e9));allSessions.sort((a,b)=>(b.created||0)-(a.created||0));try{localStorage.setItem(LS,JSON.stringify({v:3,groups,sessions:allSessions}))}catch(e){}applyGroup()}
+    const D=Object.entries(AC.dirty);
+    if(D.length){const L2=acLocal(),fields={g:{mapValue:{fields:{}}},ix:{mapValue:{fields:{}}}},paths=[];
+      for(const [id,t] of D){const x=id.slice(2),j=L2[id];
+        if(id.startsWith('s:')){if(j)await acPatch('a/'+K+'/s/'+encodeURIComponent(x),{d:fsStr(j),t:fsStr(t)},['d','t']);fields.ix.mapValue.fields[x]=fsStr(j?t:-t);paths.push('ix.'+bq(x))}
+        else if(id.startsWith('g:')){fields.g.mapValue.fields[x]=fsStr(JSON.stringify({t,d:j||'-',o:groups.findIndex(g=>g.id===x)}));paths.push('g.'+bq(x))}
+        else if(id==='pp'){fields.pp=fsStr(JSON.stringify({t,d:j||'-'}));paths.push('pp')}}
+      await acPatch('a/'+K,fields,paths);
+      D.forEach(([id,t])=>{AC.known[id]=Math.max(AC.known[id]||0,t);if(AC.dirty[id]===t)delete AC.dirty[id]})}
+    acNet.ok=true;acNet.at=Date.now()}catch(e){acNet.ok=false}
+  acSave();acNet.busy=false;if(ch)safeRender();if(acNet.again){acNet.again=false;acSoon()}}
+const acKey=()=>{const a=new Uint8Array(24),c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join('')};
+function acTime(t){if(!t)return '';const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function acSheet(){if(!SYB())return;
+  if(!AC){openSheet(`<h4>ربط أجهزتي</h4><p>خلّ الجوال والتابلت والماك يشوفون نفس البيانات: اللاعبين، الجماعات، التسجيل، الإعدادات، والجلسات. أي تعديل في جهاز يوصل للباقي خلال ثواني.</p><p class="sm mute">البيانات (ومعها أرقام الجوالات) تنحفظ في حسابك على Firebase بمفتاح سري ما يعرفه إلا أجهزتك. التطبيق يبقى يشتغل بدون نت.</p><div class="grp">
+    <button class="rw orow" id="acnew"><span class="gr">هذا الجهاز الأساسي<div class="sm">ارفع بياناته وابدأ الربط من هنا (الجوال)</div></span><span class="chev">‹</span></button>
+    <button class="rw orow" id="acjoinq"><span class="gr">عندي كود ربط<div class="sm">لجهاز ثاني (تابلت أو ماك): ياخذ البيانات من الأساسي</div></span><span class="chev">‹</span></button></div>
+    <div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`);return}
+  const n=Object.keys(AC.dirty).length,st=acNet.ok===false?'ما فيه نت الحين، التعديلات محفوظة وبتنرفع لما يرجع':acNet.ok?`متزامن · آخر مرة ${acTime(acNet.at)}`:'جاري المزامنة…';
+  openSheet(`<h4>ربط أجهزتي</h4><p><i class="sydot ${acNet.ok===false?'off':acNet.ok?'on':''}"></i>${esc(st)}${n&&acNet.ok!==false?` · ${n} تعديل ينتظر`:''}</p>
+  ${AC.pair&&AC.pair.e>Date.now()?`<p>اكتب هذا الكود في الجهاز الثاني (⚙ ← ربط أجهزتي ← عندي كود ربط). صالح 10 دقايق.</p><div class="sycode">${AC.pair.c}</div>`:''}
+  <div class="grp"><button class="rw orow" id="acpair"><span class="gr">ربط جهاز ثاني<div class="sm">يطلع لك كود 6 أرقام تكتبه في التابلت أو الماك</div></span><span class="chev">‹</span></button>
+  <button class="rw orow" id="acnow"><span class="gr">زامن الحين</span><span class="chev">‹</span></button></div>
+  <button class="btn dng" id="acoff" style="margin-top:14px">فك الربط عن هذا الجهاز</button><div style="margin-top:10px"><button class="btn sec" data-close="1">إغلاق</button></div>`)}
+async function acPair(){const c=String(Math.floor(1e5+Math.random()*9e5)),e=Date.now()+6e5;try{await acPatch('p/'+c,{k:fsStr(AC.k),e:fsStr(e)},['k','e']);AC.pair={c,e};acSave();acSheet()}catch(_){toast('ما فيه نت، جرّب بعدين')}}
+function acJoinSheet(){openSheet(`<h4>عندي كود ربط</h4><p>من الجهاز الأساسي: ⚙ ← ربط أجهزتي ← ربط جهاز ثاني، واكتب الكود هنا.</p><p class="sm mute">بيانات هذا الجهاز الحالية بتتبدل ببيانات الأساسي (وتنحفظ منها نسخة هنا احتياط).</p><input id="accode" inputmode="numeric" maxlength="6" placeholder="000000" style="width:100%;font-size:28px;text-align:center;letter-spacing:6px"><div class="ract"><button class="btn pri" id="acjoin">اربط</button><button class="btn sec" data-close="1">إغلاق</button></div>`);setTimeout(()=>{const i=$('#accode');i&&i.focus()},80)}
+async function acJoin(){const c=($('#accode').value||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(c.length!==6){toast('الكود 6 أرقام');return}
+  let d=null;try{d=await acGet('p/'+c)}catch(_){toast('ما فيه نت');return}const f=(d&&d.fields)||{},k=fv(f.k),e=+fv(f.e);
+  if(!k||e<Date.now()){toast('الكود غلط أو انتهى، اطلب كود جديد');return}
+  try{localStorage.setItem('padel-prelink',localStorage.getItem(LS)||'');localStorage.setItem('padel-prelink-pp',localStorage.getItem(LPP)||'');localStorage.removeItem(LPP)}catch(_){}
+  acPatch('p/'+c,{},['k','e']).catch(()=>{});
+  groups=[];allSessions=[];PP=null;AC={k,known:{},hash:{},dirty:{}};
+  try{localStorage.setItem(LS,JSON.stringify({v:3,groups,sessions:allSessions}))}catch(_){}acSave();applyGroup();closeSheet();render();toast('انربط، جاري جلب البيانات…');await acTick();acSheet()}
+function acNew(){AC={k:acKey(),known:{},hash:{},dirty:{}};acSave();acTick().then(()=>acSheet());acSheet()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='acnew'){acNew();return}if(b.id==='acjoinq'){acJoinSheet();return}if(b.id==='acjoin'){acJoin();return}
+  if(b.id==='acpair'){acPair();return}if(b.id==='acnow'){await acTick();acSheet();return}
+  if(b.id==='acoff'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟ البيانات تبقى بس ما تتزامن';return}AC=null;acSave();closeSheet();toast('انفك الربط عن هذا الجهاز')}});
+setInterval(()=>{if(AC&&document.visibilityState==='visible')acTick()},10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC)acTick()});addEventListener('online',()=>{if(AC)acTick()});
+
 /* ---------- boot ---------- */
 function startLocal(msg){mode='local';
   lsLoad();
   try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){msg='المتصفح مانع الحفظ. افتح التطبيق من أيقونة الشاشة الرئيسية.'}
   note(msg||'');render()}
 if(!inClaude){
-  startLocal();if(GUEST||SY)syTick();
+  startLocal();if(GUEST||SY)syTick();if(AC)acTick();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }else{
@@ -1297,7 +1372,7 @@ if(!inClaude){
   })();
 }
 /* واجهة صغيرة لملف app-ux.js (الشكل والتجربة بس) */
-window.APP={get tab(){return tab},get orgPage(){return orgPage},get db(){return db},DEMO,GUEST,get JOINED(){return !!JOIN},get SYNC(){return !!SYB()},joinSheet,syLeave,render,openSheet,closeSheet,toast,identSheet,rosterSheet,groupSheet,setDemo,backup,
+window.APP={get tab(){return tab},get orgPage(){return orgPage},get db(){return db},DEMO,GUEST,get JOINED(){return !!JOIN},get ACCT(){return !!AC},acSheet,get SYNC(){return !!SYB()},joinSheet,syLeave,render,openSheet,closeSheet,toast,identSheet,rosterSheet,groupSheet,setDemo,backup,
   get unpaid(){try{const g=grp(),L=(g&&g.reg&&g.reg.list)||[];return L.slice(0,regCap()).filter(e=>!(e.paid||e.free)).length}catch(e){return 0}},
   go(t,op){tab=t;if(op!==undefined)orgPage=op;render();window.scrollTo(0,0)},
   snap(){return JSON.stringify({groups,allSessions})},
