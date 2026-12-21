@@ -1203,7 +1203,7 @@ new IntersectionObserver(([en])=>$('#bar').classList.toggle('on',!en.isIntersect
 
 
 /* ---------- ربط جوالين (المنظّم + مساعد) عبر Firestore REST ---------- */
-const FB_PID='__PID__';
+const FB_PID='nuqta-padel';
 function SYB(){let o='';try{o=localStorage.getItem('padel-fb-base')||''}catch(e){}return o||(FB_PID&&!FB_PID.startsWith('__')?`https://firestore.googleapis.com/v1/projects/${FB_PID}/databases/(default)/documents/t/`:'')}
 let SY=null;if(!GUEST){try{SY=JSON.parse(localStorage.getItem('padel-sync')||'null')}catch(e){}}
 const sySave=()=>{try{if(JOIN)localStorage.setItem('padel-join',JSON.stringify(JOIN));else if(!GUEST){if(SY)localStorage.setItem('padel-sync',JSON.stringify(SY));else localStorage.removeItem('padel-sync')}}catch(e){}};
