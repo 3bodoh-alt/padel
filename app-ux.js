@@ -136,7 +136,7 @@ function setSheet(){var a=A(),ph=innerWidth<760;
   a.openSheet('<h4>الإعدادات</h4><div class="setv">'+
     '<div class="sgh">المظهر</div><div class="sgl"><div class="frm" id="thpick"></div></div>'+
     '<div class="sgh">نقطة</div><div class="sgl">'+row('ident','id','','الهوية')+row('roster','pp','c2','اللاعبين')+row('groups','gr','','الجماعات')+row('tpl','msg','c2','الرسائل الجاهزة')+'</div>'+
-    '<div class="sgh">البيانات</div><div class="sgl">'+row('demo','play','c3',a.DEMO?'الخروج من وضع التجربة':'وضع التجربة',a.DEMO?'شغّال':'بيانات وهمية')+(a.db?'':row('backup','dl','c4','تنزيل نسخة احتياطية')+'<label class="si"><span class="sgi c4">'+I.ul+'</span><span class="sgt">استرجاع نسخة</span><span class="sgc">‹</span><input type="file" id="restore" accept="application/json,.json"></label>')+'</div>'+
+    '<div class="sgh">البيانات</div><div class="sgl">'+(a.GUEST?(a.JOINED?row('syleave','pp','c3','الخروج من البطولة المشتركة'):''):(a.SYNC?row('syjoin','pp','c2','الانضمام بكود','تسجيل نتايج من جوالك'):'')+row('demo','play','c3',a.DEMO?'الخروج من وضع التجربة':'وضع التجربة',a.DEMO?'شغّال':'بيانات وهمية'))+(a.db?'':row('backup','dl','c4','تنزيل نسخة احتياطية')+'<label class="si"><span class="sgi c4">'+I.ul+'</span><span class="sgt">استرجاع نسخة</span><span class="sgc">‹</span><input type="file" id="restore" accept="application/json,.json"></label>')+'</div>'+
     (a.db?'':'<p class="m">البيانات محفوظة على هذا الجهاز بس. خذ نسخة كل فترة، وقبل ما تغيّر الجوال.</p>')+
     (ph?'':'<p class="m">اختصارات: 1–4 الصفحات · N لاعب جديد · Enter احفظ الجولة · ← → بين الملاعب · Esc يقفل</p>')+
     '<div style="margin-top:14px"><button class="btn sec" data-close="1">إغلاق</button></div></div>');
@@ -144,7 +144,7 @@ function setSheet(){var a=A(),ph=innerWidth<760;
 $('#setBtn').onclick=setSheet;
 sheet.addEventListener('click',function(e){var b=e.target.closest('[data-sx]');if(!b)return;var k=b.dataset.sx,a=A();
   if(k==='ident')a.identSheet();else if(k==='roster')a.rosterSheet();else if(k==='groups')a.groupSheet();
-  else if(k==='tpl'){closeSheet();a.go('org','tpl');}else if(k==='demo')a.setDemo(!a.DEMO);else if(k==='backup'){a.backup();}});
+  else if(k==='tpl'){closeSheet();a.go('org','tpl');}else if(k==='demo')a.setDemo(!a.DEMO);else if(k==='syjoin')a.joinSheet();else if(k==='syleave')a.syLeave();else if(k==='backup'){a.backup();}});
 
 /* ---------- اختصارات الكيبورد ---------- */
 ['play','board','hist','org'].forEach(function(t,i){UX.keys['Digit'+(i+1)]=function(){var b=$('#tabs [data-t='+t+']');if(b)b.click();};});

@@ -308,3 +308,11 @@ body.hideamt input[inputmode=tel]{-webkit-text-security:disc;filter:blur(4px)}
 .gsel{position:relative}.gsel::after{content:"";position:absolute;inset:-6px 0}
 /* الهيدر فوق ظل .subt (الظل يغطي منطقة الشريط العلوي بالآيفون) */
 .hdr{position:relative;z-index:7}
+/* ربط جوالين */
+html.guest .tabs [data-t=hist],html.guest .tabs [data-t=org],html.guest #smenu,html.guest #subbtn,html.guest #editp,html.guest #finish,html.guest [data-save],html.guest [data-focus],html.guest #demoBtn,html.guest #gsel{display:none!important}
+html.viewer .sc{pointer-events:none}html.viewer #tgo,html.viewer #lvopen{display:none!important}
+.sydot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sub);margin-inline-end:8px;vertical-align:middle}
+.sydot.on{background:var(--inc)}.sydot.off{background:var(--orange)}
+#sybtn.syon{color:var(--inc)}#sybtn.syon.syoff{color:var(--orange)}
+.sycode{font-size:44px;font-weight:700;letter-spacing:8px;text-align:center;direction:ltr;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.sygn{margin:0;padding:4px 2px;text-align:center;flex:1}
