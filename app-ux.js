@@ -134,15 +134,17 @@ var I={pal:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="
 function setSheet(){var a=A(),ph=innerWidth<760;
   var row=function(k,ic,c,t,v){return '<button class="si" type="button" data-sx="'+k+'"><span class="sgi'+(c?' '+c:'')+'">'+I[ic]+'</span><span class="sgt">'+t+'</span>'+(v?'<span class="sgv">'+v+'</span>':'')+'<span class="sgc">‹</span></button>';};
   a.openSheet('<h4>الإعدادات</h4><div class="setv">'+
-    '<div class="sgh">المظهر</div><div class="sgl"><div class="frm" id="thpick"></div></div>'+
-    '<div class="sgh">نقطة</div><div class="sgl">'+row('ident','id','','الهوية')+row('roster','pp','c2','اللاعبين')+row('groups','gr','','الجماعات')+row('tpl','msg','c2','الرسائل الجاهزة')+'</div>'+
-    '<div class="sgh">البيانات</div><div class="sgl">'+(a.GUEST?(a.JOINED?row('syleave','pp','c3','الخروج من البطولة المشتركة'):''):(a.SYNC?row('acct','gr','c2','ربط أجهزتي',a.ACCT?'مربوط':'جوال، تابلت، ماك')+row('syjoin','pp','c2','الانضمام بكود','تسجيل نتايج من جوالك'):'')+row('demo','play','c3',a.DEMO?'الخروج من وضع التجربة':'وضع التجربة',a.DEMO?'شغّال':'بيانات وهمية'))+(a.db?'':row('backup','dl','c4','تنزيل نسخة احتياطية')+'<label class="si"><span class="sgi c4">'+I.ul+'</span><span class="sgt">استرجاع نسخة</span><span class="sgc">‹</span><input type="file" id="restore" accept="application/json,.json"></label>')+'</div>'+
-    (a.db?'':'<p class="m">البيانات محفوظة على هذا الجهاز بس. خذ نسخة كل فترة، وقبل ما تغيّر الجوال.</p>')+
+    (a.GUEST?'':'<div class="sgh">نقطة</div><div class="sgl">'+row('ident','id','','الهوية')+row('roster','pp','c2','اللاعبين')+row('groups','gr','','الجماعات')+(a.fmtName?row('fmt','play','c3','طريقة اللعب الحبي',a.fmtName):'')+row('tpl','msg','c2','الرسائل الجاهزة')+'</div>')+
+    (a.GUEST&&!a.JOINED?'':'<div class="sgh">البيانات</div><div class="sgl">'+(a.GUEST?(a.JOINED?row('syleave','pp','c3','الخروج من البطولة المشتركة'):''):(a.SYNC?row('acct','gr','c2','ربط أجهزتي',a.ACCT?'مربوط':'جوال، تابلت، ماك')+row('syjoin','pp','c2','الانضمام بكود','تسجيل نتايج من جوالك'):'')+row('demo','play','c3',a.DEMO?'الخروج من وضع التجربة':'وضع التجربة',a.DEMO?'شغّال':'بيانات وهمية'))+(a.db||a.GUEST?'':row('backup','dl','c4','تنزيل نسخة احتياطية')+'<label class="si"><span class="sgi c4">'+I.ul+'</span><span class="sgt">استرجاع نسخة</span><span class="sgc">‹</span><input type="file" id="restore" accept="application/json,.json"></label>')+'</div>')+
+    '<div class="sgh">المظهر</div><div class="sgl"><button class="si" type="button" data-sx="theme" aria-expanded="false"><span class="sgi">'+I.pal+'</span><span class="sgt">الألوان والوضع الليلي</span><span class="sgc thch">⌄</span></button><div class="frm" id="thpick" hidden></div></div>'+
+    (a.db||a.GUEST?'':'<p class="m">البيانات محفوظة على هذا الجهاز بس. خذ نسخة كل فترة، وقبل ما تغيّر الجوال.</p>')+
     (ph?'':'<p class="m">اختصارات: 1–4 الصفحات · N لاعب جديد · Enter احفظ الجولة · ← → بين الملاعب · Esc يقفل</p>')+
     '<div style="margin-top:14px"><button class="btn sec" data-close="1">إغلاق</button></div></div>');
   UX.themePicker($('#thpick'));}
 $('#setBtn').onclick=setSheet;
 sheet.addEventListener('click',function(e){var b=e.target.closest('[data-sx]');if(!b)return;var k=b.dataset.sx,a=A();
+  if(k==='theme'){var tp=$('#thpick');tp.hidden=!tp.hidden;b.setAttribute('aria-expanded',String(!tp.hidden));$('.thch',b).textContent=tp.hidden?'⌄':'⌃';if(!tp.hidden)setTimeout(function(){tp.scrollIntoView({block:'nearest',behavior:'smooth'})},30);return;}
+  if(k==='fmt'){a.fmtSheet();return;}
   if(k==='ident')a.identSheet();else if(k==='roster')a.rosterSheet();else if(k==='groups')a.groupSheet();
   else if(k==='tpl'){closeSheet();a.go('org','tpl');}else if(k==='demo')a.setDemo(!a.DEMO);else if(k==='syjoin')a.joinSheet();else if(k==='acct')a.acSheet();else if(k==='syleave')a.syLeave();else if(k==='backup'){a.backup();}});
 
