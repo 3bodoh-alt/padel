@@ -17,11 +17,12 @@ function grab(name) {
 }
 
 const NAMES = ['total', 'act', 'gcd', 'defaultRounds', 'fmtOf', 'subOf', 'isT', 'standings', 'prizeN', 'decOf', 'tieKey',
-  'tourSort', 'openTie', 'h2h', 'tkey', 'teamStandings', 'roundDone', 'genFixed', 'restCounts', 'mexNext'];
+  'tourSort', 'openTie', 'h2h', 'tkey', 'teamStandings', 'roundDone', 'genFixed', 'restCounts', 'mexNext',
+  'nm', 'sName', 'cntW', 'W_PT', 'mexLeft', 'plRounds', 'pmIds', 'pmText'];
 
 // sched.js سكربت متصفح يصدّر بـ module لو وُجد
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(read('sched.js'), sandbox);
 export const sched = sandbox.module.exports;
 export const app = vm.runInNewContext(
-  `${NAMES.map(grab).join('\n')}\n;({${NAMES.join(',')}})`, { mexRound: sched.mexRound });
+  `${NAMES.map(grab).join('\n')}\n;({${NAMES.join(',')}})`, { mexRound: sched.mexRound, roster: [], sDay: () => 0, fmtDate: () => '24 ديسمبر' });
