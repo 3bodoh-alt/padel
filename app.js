@@ -607,6 +607,7 @@ async function drawPost(type,fmt,o={}){
   /* layouts that can grow taller than the format */
   const PS_HEAD=274,PS_MIN=74,FS={title:50,row:58,rest:46,gap:28};
   if(type==='psched'){const n=s.schedule.length,need=top+104+PS_HEAD+n*PS_MIN+80+padB+40;if(need>H)H=need}
+  if(type==='plog'){const need=top+104+PS_HEAD+plRounds(s,o.pid).length*PS_MIN+170+padB+60;if(need>H)H=need}
   const fsR=type==='fsched'?(o.rounds||s.schedule.map((r,i)=>i)):null;
   if(type==='fsched'){let need=top+104+170;fsR.forEach(ri=>need+=fsH(s.schedule[ri]));need+=padB+40;H=Math.max(1350,need)}
   const bot=H-padB;
@@ -630,7 +631,7 @@ async function drawPost(type,fmt,o={}){
     dot(mx+m/2,y+m/2,15,INK);dot(mx+m/2,y+m/2,10,LIME);
     const nw=T(I.name||'نقطة',mx-16,y+42,{z:42,w:700,max:CW*.55,min:28});if(glass){const L=[[I.tag,'rtl'],[I.handle,'ltr']].filter(x=>x[0]);L.forEach(([t,dir],i)=>T(t,X,y+(L.length>1?20+i*38:38),{z:28,col:sa(.9),al:'left',dir,max:Math.max(80,CW-m-16-nw-30),min:16}))}else if(I.tag)T(I.tag,X,y+38,{z:type==='card'&&story?32:24,col:sa(.6),al:'left',max:Math.max(80,CW-m-16-nw-30),min:16})}
   if(I.handle&&!glass)T(I.handle,X,bot,{z:type==='card'&&story?32:24,col:sa(.55),al:'left',dir:'ltr'});
-  const done=()=>o.over?c:new Promise(r0=>{const r=b=>{if(o.thumb)o.thumb(c);r0(b)};photo?c.toBlob(r,'image/jpeg',.92):/sched/.test(type)?c.toBlob(r,'image/jpeg',.95):c.toBlob(r,'image/png')});
+  const done=()=>o.over?c:new Promise(r0=>{const r=b=>{if(o.thumb)o.thumb(c);r0(b)};photo?c.toBlob(r,'image/jpeg',.92):/sched|plog/.test(type)?c.toBlob(r,'image/jpeg',.95):c.toBlob(r,'image/png')});
   /* وسام الحضور: ملعب صغير ورقم البطولة في نصه */
   const medal=(x,y,w,h,col,n)=>{const H=h*210/178,lw=Math.round(H*.045),cr=H*.2,cx=x+w/2,cy=y+h/2;g.strokeStyle=col;g.lineWidth=lw;rr(x+lw/2,y+lw/2,w-lw,h-lw,H*.09);g.stroke();g.fillStyle=col;g.fillRect(x+lw/2,cy-lw/2,w-lw,lw);
     dot(cx,cy,cr+lw*1.6,INK);dot(cx,cy,cr,col);T(String(n),cx,cy+cr*.4,{z:Math.round(cr*1.1),w:700,col:INK,al:'center'})};
@@ -658,6 +659,24 @@ async function drawPost(type,fmt,o={}){
         T('معك '+x.mate,xr,y+h*.44,{z:f1,w:700,max:mw,min:16});T('ضد '+x.op.join(' و'),xr,y+h*.44+f1*1.12,{z:f2,col:sa(.75),max:mw,min:14})}
       y+=rh});
     T(left?`باقي ${cntW(left,W_RD)}، تتركب حسب الترتيب أول بأول`:'بالتوفيق، نشوفك في الملعب',W/2,Math.min(bot-40,y+50),{z:30,col:sa(.65),al:'center'});
+    return await done()}
+
+  /* ---- سجل مباريات لاعب: كل جولة بنتيجتها، نتيجته أول ثم الخصم، ونفس حساب الترتيب للمجموع ---- */
+  if(type==='plog'){const id=o.pid,rows=plRounds(s,id).map(ri=>{let x={ri,rest:true};s.schedule[ri].m.forEach((m,mi)=>m.forEach((t,ti)=>{if(!t.includes(id))return;const sc=s.scores[ri+'_'+mi],sb=subOf(s,ri,id);
+      x=sb&&(sb.w||s.absent!=null)?{ri,by:sb}:{ri,sb,mate:t.filter(z=>z!==id).map(z=>pn(s,ri,z)),op:m[1-ti].map(z=>pn(s,ri,z)),sc:sc?[+sc[ti],+sc[1-ti]]:null}}));return x}).filter(x=>x.rest||x.by||x.sc),n=rows.length||1;
+    const L=rankFor(s).arr.filter(x=>x.mp),i=L.findIndex(x=>x.team?x.team.includes(id):x.id===id),ob=L[i]||{pts:0,avg:0,w:0,mp:0},eq=rankFor(s).eq;let y=top+104;
+    kickAt('سجل مباريات '+sName(s),y);y+=68;T(nm(s,id),R,y+92,{z:96,w:700,max:CW,min:36});y+=150;
+    const th=150,avail=bot-60-th-20-y,rh=Math.max(PS_MIN,Math.min(story?128:104,Math.floor(avail/n))),h=rh-10,f1=Math.min(40,Math.round(h*.38)),f2=Math.round(f1*.84),cr=Math.min(32,h*.34),sw=200;
+    rows.forEach(x=>{const off=x.rest||x.by,mid=y+h/2;if(off){g.strokeStyle=sa(.22);g.lineWidth=2;g.setLineDash([10,8]);rr(X+1,y+1,CW-2,h-2,18);g.stroke();g.setLineDash([])}else{g.fillStyle=sa(.08);rr(X,y,CW,h,18);g.fill()}
+      const cx=R-20-cr,xr=cx-cr-20;dot(cx,mid,cr,off?sa(.25):SAND);T(String(x.ri+1),cx,mid+cr*.42,{z:Math.round(cr*1.15),w:700,col:INK,al:'center'});
+      if(off){T(x.rest?'راحة':(x.by.w?'كمّل مكانك ':'لعب بدالك ')+x.by.n,xr,mid+f1*.36,{z:f1,w:700,col:sa(.6),max:CW-160});y+=rh;return}
+      const[a,b]=x.sc,win=a>b,ink=win?INK:SAND,mw=xr-(X+sw+28);g.fillStyle=win?LIME:sa(.1);rr(X+8,y+8,sw,h-16,14);g.fill();
+      const sx=X+8+sw/2,zs=Math.round(h*.46);T(String(a),sx+16,y+h*.53,{z:zs,w:700,col:ink,al:'left',dir:'ltr'});T('–',sx,y+h*.51,{z:Math.round(zs*.8),col:ink,al:'center'});T(String(b),sx-16,y+h*.53,{z:zs,w:700,col:win?'rgba(16,38,59,.7)':sa(.7),al:'right',dir:'ltr'});
+      T(win?'فوز':a<b?'خسارة':'تعادل',sx,y+h*.82,{z:Math.round(h*.25),w:700,col:win?'rgba(16,38,59,.8)':sa(.8),al:'center'});
+      T((x.mate.length?'معك '+x.mate.join(' و'):'لعبت')+(x.sb?' · بديلك '+x.sb.n:''),xr,y+h*.44,{z:f1,w:700,max:mw,min:16});T('ضد '+x.op.join(' و'),xr,y+h*.44+f1*1.12,{z:f2,col:sa(.75),max:mw,min:14});y+=rh});
+    y=Math.min(y+10,bot-60-th);const tw=(CW-32)/3;
+    [['المركز',ob.out?'—':String(i+1),ob.out?'انسحب':'من '+L.length,i<3&&i>=0&&!ob.out],[fmtOf(s).count==='pts'?'النقاط':'الأشواط',eq?String(ob.pts):ob.avg.toFixed(1),eq?'':'معدل'],['الفوز',String(ob.w),'من '+ob.mp]].forEach(([k,v,u,hl],j)=>{const x=R-j*(tw+16),c2=hl?'rgba(16,38,59,.75)':sa(.7);
+      g.fillStyle=hl?LIME:sa(.08);rr(x-tw,y,tw,th,24);g.fill();T(k,x-26,y+44,{z:28,col:c2});const vw=T(v,x-26,y+th-26,{z:78,w:700,col:hl?INK:SAND,max:tw-140,min:36});if(u)T(u,x-26-vw-14,y+th-28,{z:28,col:c2,max:tw-52-vw-14})});
     return await done()}
 
   /* ---- full schedule for the group ---- */
@@ -847,7 +866,7 @@ function ppCtl(){const el=$('#ppctl');if(!el)return;const t=orgPage,P=PP||(PP=pp
   else if(t==='winner')h+=photoBtns()+`<p class="foot">الاسم والنقاط والمراكز من نتايج ${isT(s)?'البطولة':'الجلسة'}. الصورة اختيارية.</p>`;
   else if(t==='photo')h+=photoBtns()+`<p class="foot">${isT(s)?'اسم البطولة':'نوع الجلسة'} والتاريخ وعدد اللاعبين يتحطون تلقائياً.</p>`;
   else if(t==='card'){const L=cardIds(s);
-    h+=`<div class="ppl" style="margin:14px 4px 8px">اختر اللاعب</div><div class="pchips">${L.map(id=>`<button data-ppp="${esc(id)}" aria-pressed="${ppPid===id}">${esc(nm(s,id))}</button>`).join('')}</div>`+photoBtns()+`<p class="foot">الصورة اختيارية، ولكل لاعب صورته. أرسل لكل لاعب بطاقته، وخله ينشرها في ستوريه.</p>`}
+    h+=`<div class="ppl" style="margin:14px 4px 8px">اختر اللاعب</div><div class="pchips">${L.map(id=>`<button data-ppp="${esc(id)}" aria-pressed="${ppPid===id}">${esc(nm(s,id))}</button>`).join('')}</div>`+photoBtns()+`<div style="margin-top:12px"><button class="btn sec" id="pplog">البطاقة مع سجل المباريات</button></div><p class="foot">الصورة اختيارية، ولكل لاعب صورته. أرسل لكل لاعب بطاقته، وخله ينشرها في ستوريه.</p>`}
   el.innerHTML=h;const pc=$('#phct');if(pc)pc.innerHTML=(pic?`<div class="phz"><button data-phz="-1" aria-label="تصغير الصورة">−</button><button data-phz="1" aria-label="تكبير الصورة">+</button><button data-phz="0">${phAdj(pic,t,ppF).k<.99?'عبّي الإطار':'الصورة كاملة'}</button></div><p class="foot" style="text-align:center">حرّك الصورة بإصبعك، وكبّرها بإصبعين.</p>`:'')}
 let ppSeq=0,ppReady=null,ppOv=null,phTm=null;
 const ppDraw=()=>{clearTimeout(phTm);phTm=null;return ppReady=ppDraw0()};
@@ -968,6 +987,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.ppp){ppPid=d.ppp;ppCtl();ppDraw();return}
   if(b.id==='ppshare'){if(ppT==='photo'&&!phOf('photo',postTour())){toast('اختر الصورة أول');return}if(phTm)ppDraw();await ppReady;shareBlob(ppBlob,`nuqta-${ppT}-${ppF}.png`);return}
   if(b.id==='ppnophoto'){delete PH[phKey(orgPage,postTour(),ppPid)];ppCtl();ppDraw();return}
+  if(b.id==='pplog'){const s=postTour(),pid=ppPid,f=ppF,photo=phOf('card',s,pid);if(s)imgSheet('بطاقة وسجل '+nm(s,pid),async()=>[await drawPost('card',f,{s,pid,photo}),await drawPost('plog',f,{s,pid})],'nuqta-card.png');return}
   if(b.id==='imgshare'){shareBlob(imgSheet.blob,imgSheet.fname);return}
   if(b.id==='imgback'){if(imgSheet.back==='menu')menuSheet();else msgSheet();return}
   if(b.id==='fsall'){const s=active();if(s)imgSheet('الجدول كامل',()=>fsBlobs(s),'nuqta-schedule.png','menu');return}
@@ -1620,7 +1640,7 @@ function rMe(){const v=$('#v-me'),s=active()||sessions[0];if(!s){v.innerHTML=syG
   const X=s.schedule.map((r,i)=>meRound(s,i,me)),n=s.schedule.length,c=curRound(s),ord=c<0?[]:Array.from({length:n},(_,k)=>(c+k)%n).filter(i=>!roundDone(s,i));
   const ob=me.id&&rankFor(s).arr.find(o=>o.team?o.team.includes(me.id):o.id===me.id),hasCard=s.done&&ob&&ob.mp&&!ob.out;
   const who=`<div class="mewho"><b>${esc(me.n)}</b><button class="lnk" id="mechg">تغيير الاسم</button></div>`;
-  const cardH=hasCard?`<div class="sh"><span>بطاقتي</span></div><div class="ppv">${LDB}<img class="shimg" id="mecard" alt="بطاقة ${esc(me.n)}"></div><div style="margin-top:12px"><button class="btn pri" id="meshare">شارك بطاقتك في ستوريك</button></div>`:'';
+  const cardH=hasCard?`<div class="sh"><span>بطاقتي</span></div><div class="ppv">${LDB}<img class="shimg" id="mecard" alt="بطاقة ${esc(me.n)}"></div><div style="margin-top:12px"><button class="btn pri" id="meshare">شارك بطاقتك في ستوريك</button><button class="btn sec" id="melog">سجل مبارياتك صورة</button></div>`:'';
   v.innerHTML=who+(s.done?`<div class="mecd"><div class="mek">${esc(sName(s))}</div><div class="meh">خلصت ${meGame(s)}، شكراً على مشاركتك</div></div>`:syBar()+meHero(s,me,X,ord))+meRank(s,me)+cardH+meSched(s,me,X);
   if(hasCard)meDraw(s,me)}
 /* البطاقة تنرسم مرة وحدة لكل نتيجة، والرسم الجاي للصفحة ياخذها جاهزة */
@@ -1632,6 +1652,7 @@ async function meDraw(s,me){const key=JSON.stringify([s.id,me.id,me.n,s.scores,s
 if(VIEWC)document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=active()||sessions[0];
   if(d.me&&s)meSet({c:VIEWC,id:d.me,n:nm(s,d.me)});else if(d.mesub)meSet({c:VIEWC,n:d.mesub});
   else if(b.id==='mewatch'){meSet({watch:1});tab='play'}else if(b.id==='mechg')meSet(null);
+  else if(b.id==='melog'){const me=s&&meNow(s);if(me&&me.id)imgSheet('سجل مبارياتك',()=>drawPost('plog','story',{s,pid:me.id}),'nuqta-matches.png');return}
   else if(b.id==='meshare'){if(meCard.blob)shareBlob(meCard.blob,'nuqta-card.png');else toast('البطاقة تتجهز، جرّب بعد ثانية');return}else return;
   render();window.scrollTo(0,0)});
 function syStart(){const s=active();if(!s)return;const c=String(Math.floor(1e5+Math.random()*9e5));SY={code:c,sid:s.id,seen:{},adopted:{},ack:{}};sySave();syNet.ok=null;sySheet();render();syTick()}
