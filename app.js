@@ -667,13 +667,14 @@ const SEAT_MAX=60;
 function seatsSync(){const P=PP||(PP=ppLoad()),cap=regCap(),n=((grp().reg&&grp().reg.list)||[]).length,k=[P.date,cap,n].join('|');if(P.leftK!==k){P.leftK=k;P.left=String(Math.max(0,cap-n));ppSave()}}
 const seatsN=P=>Math.max(0,parseInt(P.left)||0);
 const seatsTxt=n=>n===1?'مقعد واحد':n===2?'مقعدين':n<=10?n+' مقاعد':n+' مقعد';
-/* مكان كل كورة ودايرة بالمتر من نص الشبكة: [x,y,دايرة؟]. الدواير بعدد المقاعد بالضبط، وبدون عدد تطلع ثنتين وثنتين */
-function seatsSpots(n){const Q=[[-2.5,-3],[2.5,3],[2.5,-3],[-2.5,3]];
-  if(n==null||n>20)return{r:100,L:Q.map(([x,y],i)=>[x,y,i>1])};if(n<=4)return{r:100,L:Q.map(([x,y],i)=>[x,y,i>=4-n])};
-  const rows=n<=8?[-3,3]:[-3.1,-1.25,1.25,3],L=[];let left=n;rows.forEach((y,i)=>{const k=Math.ceil(left/(rows.length-i)),gap=k>4?1.95:2.45;left-=k;for(let j=0;j<k;j++)L.push([(j-(k-1)/2)*gap,y,true])});return{r:n<=8?84:62,L}}
+/* على الملعب بالمتر من نص الشبكة: [x,y,دايرة؟]. صفر = أربع كور، وبدون عدد = كورتين ودايرتين، وبعدد = كورتين بس والدواير صف فوق العنوان */
+const seatsSpots=n=>[[-2.5,-3],[2.5,3],[2.5,-3],[-2.5,3]].slice(0,n?2:4).map(([x,y],i)=>[x,y,n==null&&i>1]);
+/* صف واحد من اليمين، دايرة لكل مقعد، ويصغر إذا زاد العدد عن 12. فوق 20 يكفي الرقم */
+const seatsRow=(n,w)=>{const p=Math.min(78,w/n);return n>20?[]:Array.from({length:n},(_,i)=>[p*(i+1/3),p/3])};
 /* حبيبات خفيفة للأرضية والكورة، ثابتة بكل رسمة. بدون filter لأن كانفس سفاري ما يدعمه */
 function seatsGrain(rgb,amt,cell){const M=seatsGrain.m=seatsGrain.m||{},id=rgb+'';if(M[id])return M[id];const k=256,c=document.createElement('canvas');c.width=c.height=k;const g=c.getContext('2d'),d=g.createImageData(k,k);let q=9;for(let i=0;i<k*k;i++){q=q*48271%2147483647;const v=q/2147483647;d.data.set([...rgb,v*v*amt*255],i*4)}g.putImageData(d,0,0);const o=document.createElement('canvas');o.width=o.height=k*cell;const h=o.getContext('2d');h.imageSmoothingQuality='high';h.drawImage(c,0,0,k*cell,k*cell);return M[id]=o}
-function seatsArt(g,W,H,n){const m=88,INK='#10263B',SAND='#F6F1E7',LIME='#CDEB4B',at=f=>{g.save();g.translate(545,770);g.rotate(-14*Math.PI/180);f();g.restore()},{r,L}=seatsSpots(n);
+function seatsRing(g,x,y,r,lw){const u=2*Math.PI*r/10;g.fillStyle='rgba(205,235,75,.14)';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#CDEB4B';g.lineWidth=lw;g.lineCap='round';g.setLineDash([u*.555,u*.445]);g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.stroke();g.setLineDash([])}
+function seatsArt(g,W,H,n){const m=88,INK='#10263B',SAND='#F6F1E7',LIME='#CDEB4B',at=f=>{g.save();g.translate(545,770);g.rotate(-14*Math.PI/180);f();g.restore()},L=seatsSpots(n);
   const soft=(x,y,R,a)=>{const q=g.createRadialGradient(x,y,R*.55,x,y,R*1.3);q.addColorStop(0,`rgba(4,16,28,${a})`);q.addColorStop(1,'rgba(4,16,28,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,R*1.3,0,7);g.fill()};
   const line=d=>{g.beginPath();d.forEach(([a,b,c,e])=>{g.moveTo(a*m,b*m);g.lineTo(c*m,e*m)});g.stroke()};
   at(()=>{g.fillStyle='#0F3553';g.fillRect(-10*m,-15*m,20*m,30*m);g.fillStyle='#1D6E9F';g.fillRect(-5*m,-10*m,10*m,20*m);g.fillStyle=g.createPattern(seatsGrain([0,13,31],.2,1.5),'repeat');g.fillRect(-10*m,-15*m,20*m,30*m);
@@ -683,8 +684,8 @@ function seatsArt(g,W,H,n){const m=88,INK='#10263B',SAND='#F6F1E7',LIME='#CDEB4B
   const ink=a=>`rgba(16,38,59,${a})`,v=g.createRadialGradient(0,0,0,0,0,.7);v.addColorStop(0,ink(0));v.addColorStop(1,ink(.75));g.save();g.scale(W,H);g.translate(.45,.4);g.fillStyle=v;g.fillRect(-1,-1,2,2);g.restore();
   const d=g.createLinearGradient(0,0,0,H);[[0,1],[.17,.9],[.27,0],[.56,0],[.665,.97],[1,1]].forEach(([o,a])=>d.addColorStop(o,ink(a)));g.fillStyle=d;g.fillRect(0,0,W,H);
   const felt=g.createPattern(seatsGrain([64,82,5],.3,1.5),'repeat'),rot=[-25,95,40,10];
-  at(()=>L.forEach(([x,y,ring],i)=>{x*=m;y*=m;g.lineCap='round';
-    if(ring){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='rgba(205,235,75,.14)';g.fill();const u=2*Math.PI*r/10;g.strokeStyle=LIME;g.lineWidth=r>90?9:r>70?8:7;g.setLineDash([u*.555,u*.445]);g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.stroke();g.setLineDash([]);return}
+  at(()=>L.forEach(([x,y,ring],i)=>{x*=m;y*=m;
+    if(ring){seatsRing(g,x,y,100,9);return}
     const b=69;soft(x+b*.55,y+b*.7,b,.5);g.save();g.translate(x,y);const q=g.createRadialGradient(-b*.28,-b*.4,0,-b*.28,-b*.4,b*1.6);q.addColorStop(0,'#EEFF8E');q.addColorStop(.45,LIME);q.addColorStop(1,'#7F9A1E');g.beginPath();g.arc(0,0,b,0,7);g.fillStyle=q;g.fill();g.fillStyle=felt;g.fill();
     g.rotate(rot[i]*Math.PI/180);g.globalAlpha=.92;g.strokeStyle='#FBFFE6';g.lineWidth=b*.085;g.lineCap='butt';g.beginPath();[-1,1].forEach(k=>{g.moveTo(k*b*.72,-b*.69);g.bezierCurveTo(k*b*.1,-b*.45,k*b*.1,b*.45,k*b*.72,b*.69)});g.stroke();g.restore()}))}
 async function drawPost(type,fmt,o={}){
@@ -737,7 +738,7 @@ async function drawPost(type,fmt,o={}){
   const done=()=>o.over||o.raw?c:new Promise(r0=>{const r=b=>{if(o.thumb)o.thumb(c);r0(b)};photo?c.toBlob(r,'image/jpeg',.92):/sched|plog/.test(type)?c.toBlob(r,'image/jpeg',.95):c.toBlob(r,'image/png')});
   /* ---- ستوري المقاعد: «باقي مقاعد» بعدد أو بدون، و«اكتمل العدد» إذا صفر. الكتابة بين 270 و1540 عشان أزرار إنستقرام ما تغطيها ---- */
   if(type==='seats'){const n=seatsN(P),full=!n,xr=W-68,w0=W-136,d=ppDate(P.date),day=d?`${d.wd} ${d.day} ${d.month}`:'',at=P.tstart?P.tstart+' مساءً':'',ven=(P.venue||'').trim(),J=a=>a.filter(Boolean).join(' · ');
-    seatsArt(g,W,H,full?0:P.leftOn?n:null);
+    seatsArt(g,W,H,full?0:P.leftOn?n:null);if(!full&&P.leftOn)seatsRow(n,w0).forEach(([dx,q])=>seatsRing(g,xr-dx,1117,q,q*.23));
     g.strokeStyle=SAND;g.lineWidth=5.4;rr(xr-55.3,282.7,52.6,52.6,13);g.stroke();g.fillStyle=SAND;g.fillRect(xr-31.7,280,5.4,58);dot(xr-29,309,16,INK);dot(xr-29,309,10.7,LIME);
     T(I.name||'نقطة',xr-74,324,{z:44,w:700,max:460,min:28});if(I.handle)T(I.handle,68,319,{z:27,al:'left',dir:'ltr',max:330,min:16});
     const a=full?'اكتمل':'باقي',b=full?'العدد':P.leftOn?seatsTxt(n):'مقاعد',z=fit(a+' '+b,w0,158,90,700);T(a,xr,1319,{z,w:700});T(b,xr-g.measureText(a+' ').width,1319,{z,w:700,col:LIME});
