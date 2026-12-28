@@ -1412,31 +1412,36 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.lvset){const p=roster.find(x=>x.id===d.pid);if(!p)return;p[d.lvset]=p[d.lvset]===d.v?'':d.v;await saveGroups();profile(p.id);return}
   if(d.lvsee){const p=roster.find(x=>x.id===d.lvsee);if(p&&p.lv)openSheet(`<h4>${esc(p.name)}</h4>${lvHead(p.lv.a)}<div class="sh"><span>إجاباته</span></div>${lvAns(p.lv.a)}<div style="margin-top:12px"><button class="btn sec" data-close="1">تم</button></div>`)}});
 /* ---------- طلبات اللاعبين من صفحة الأسئلة ----------
-   v/{b}: مفتاح التشفير العام وكود الصندوق، محمي من التعديل بنفس قاعدة رابط العرض (h لسر ما ينحفظ، فما يتغير أبدًا).
-   t/{q}: الصندوق، خانة g.r… لكل لاعب. المفتاح السري g.lvb.key ينحفظ مع الجماعة، فيوصل لأجهزة المنظّم المربوطة.
+   صندوق الطلبات q/{c} في مشروع LVQ.base المنفصل: k المفتاح العام، g خانة لكل إرسال، s='off' يعني موقوف.
+   المفتاح السري g.lvb.key ينحفظ مع الجماعة، فيوصل لأجهزة المنظّم المربوطة. ومنه سر الكتابة رقم n: القواعد ما تخلي غير المنظّم يمسح أو يوقف (h = sha للسر الجاي، x = السر الحالي).
    الطلب يبقى في الصندوق لين يتسجل أو ينحذف (g.lvd يتذكره)، وينمسح من النت بعد نص دقيقة عشان «تراجع» يرجعه. */
 const LQMAX=40; // أكثر من كذا ما تنعرض، ويطلع تنبيه بالرابط الجديد
 let lqMem=new Map(),LQ=DEMO?[{id:'r1',name:'سلمان',a:[4,4,1,2,3,3,3,3,3,1,2],t:1},{id:'r2',name:'أبو ذر',a:[5,5,2,3,4,4,4,4,3,2,3],t:2}]:[],lqBusy=false,lqNew=null;
-const lvHome=()=>tourG()||grp(),lvBox=()=>{const g=groups.length&&lvHome();return DEMO?{b:''}:g&&g.lvb&&g.lvb.key?g.lvb:null};
-const lvUrl=()=>{const x=lvBox();return LVURL+(x&&x.b?'?b='+x.b:'')};
+const lvHome=()=>tourG()||grp(),lvBox=()=>{const g=groups.length&&lvHome();return DEMO?{c:''}:g&&g.lvb&&g.lvb.c?g.lvb:null};
+const lvUrl=()=>{const x=lvBox();return LVURL+(x&&x.c?'?b='+x.c:'')};
 const lqKey=r=>r.id+'.'+r.t,lqGone=g=>new Set(((g&&g.lvd)||[]).map(x=>x.k)),lqList=()=>{const s=lqGone(groups.length&&lvHome());return LQ.filter(r=>!s.has(lqKey(r)))};
 function lqDone(r){const g=lvHome();g.lvd=((g.lvd)||[]).concat({k:r.rq,at:Date.now()}).slice(-200)}
 function lqOpen(r,quiet){const m=lvMatch(r.name);lvIn={a:r.a,name:r.name,rq:lqKey(r),pid:m[0]&&lvKey(m[0].name)===lvKey(r.name)?m[0].id:''};if(!quiet)lvSheet()}
 function lqHTML(){const L=lqList();return L.length?`${L.length>LQMAX?`<div class="note" style="margin:0 0 10px">وصلك ${L.length} طلب، والمعروض أول ${LQMAX}. إذا أغلبها مزح، سجّل اللي تعرفهم وبعدها سوِّ رابط جديد.</div>`:''}<div class="grp lqs">${L.slice(0,LQMAX).map(r=>`<div class="rw"><button class="gr lqn" data-lqsee="${esc(r.id)}"><b>${esc(r.name)}</b><span class="sm">المستوى <bdi>${LVQ.level(r.a)}</bdi> · يده ${LVH['RL'[LVQ.at(r.a,'hand')-1]]} · جهته ${LVS['RLB'[LVQ.at(r.a,'side')-1]]}</span></button><button class="paid on" data-lqreg="${esc(r.id)}">سجّله</button><button class="rgx" data-lqsee="${esc(r.id)}" aria-label="تفاصيل طلب ${esc(r.name)}">‹</button></div>`).join('')}</div><p class="foot" style="margin-bottom:10px">الطلب ما يحجز مقعد. اضغط على الاسم لإجاباته أو لحذفه.</p>`:''}
-async function lvBoxNew(){const g=lvHome(),k=await LVQ.boxNew(),mk=async(p,f)=>{for(let i=0;i<5;i++){const c=String(Math.floor(1e5+Math.random()*9e5)),r=await fetch(FSR()+p+c+'?'+Object.keys(f).map(x=>'updateMask.fieldPaths='+x).join('&')+'&currentDocument.exists=false',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});if(r.ok)return c;if(![400,403,409].includes(r.status))break}throw new Error('box')};
-  const q=await mk('t/',{s:fsStr('')}),b=await mk('v/',{s:fsStr(JSON.stringify({gone:1,box:{k:k.pub,q}})),d:fsStr('{}'),t:fsStr(Date.now()),h:fsStr(await sha(rnd(16)))});g.lvb={b,q,key:k.key};await saveGroups()}
+const lqSec=(key,n)=>sha(key+'.'+n),lqNet=async(u,f)=>{const r=await fetch(LVQ.base()+u,f?{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}:{cache:'no-store'});if(!r.ok){const e=new Error('box '+r.status);e.st=r.status;throw e}return r.json()};
+async function lvBoxNew(){const g=lvHome(),k=await LVQ.boxNew(),f={s:fsStr(''),g:fsMap({}),n:fsStr('0'),h:fsStr(await sha(await lqSec(k.key,0))),k:fsStr(k.pub)};
+  for(let i=0;;i++){const c=String(Math.floor(1e5+Math.random()*9e5));try{await lqNet(c+'?'+Object.keys(f).map(x=>'updateMask.fieldPaths='+x).join('&')+'&currentDocument.exists=false',f);g.lvb={c,key:k.key};break}catch(e){if(i>3||![400,403,409].includes(e.st))throw e}}
+  await saveGroups()}
+/* كتابة المنظّم. لو سبقه جهازه الثاني يرفضها السيرفر (403)، فيعيد مرة بالرقم الجديد */
+async function lqWrite(x,f,paths,again){const n=+((await lqNet(x.c+'?mask.fieldPaths=n')).fields.n.stringValue);
+  try{await lqNet(x.c+'?'+[...paths,'x','n','h'].map(p=>'updateMask.fieldPaths='+p).join('&')+'&mask.fieldPaths=n',{...f,x:fsStr(await lqSec(x.key,n)),n:fsStr(String(n+1)),h:fsStr(await sha(await lqSec(x.key,n+1)))})}catch(e){if(e.st===403&&!again)return lqWrite(x,f,paths,1);throw e}}
 /* الإيقاف: علامة off في الصندوق (صفحة اللاعب تقراها قبل الإرسال) ومسح كل الطلبات. ما يدخل في «تراجع» لأن الصندوق القديم ما يرجع */
-async function lvBoxOff(){const x=lvBox();if(!x)return;await fsPatch(x.q,{s:fsStr('off')},['s','g']);delete lvHome().lvb;LQ=[];lqNew=null;lqMem.clear();if(window.APPUX)APPUX.toasted('',true);await saveGroups()}
+async function lvBoxOff(){const x=lvBox();if(!x)return;await lqWrite(x,{s:fsStr('off'),g:fsMap({})},['s','g']);delete lvHome().lvb;LQ=[];lqNew=null;lqMem.clear();if(window.APPUX)APPUX.toasted('',true);await saveGroups()}
 function lvStopSheet(){const n=lqList().length;openSheet(`<h4>وقّف الاستقبال</h4><p>الرابط الحالي يوقف، ${n?`و${n===1?'الطلب اللي ما سجلته ينمسح':n===2?'الطلبين اللي ما سجلتهم ينمسحون':'الطلبات اللي ما سجلتها ('+n+') تنمسح'}`:'واللي يفتحه تطلع له الرسالة ينسخها'}. اللاعبين المسجلين ما يتغير عليهم شي.</p>
   <div style="display:grid;gap:10px;margin-top:14px"><button class="btn pri" id="lqnew">سوِّ رابط جديد</button><button class="btn dng" id="lqoff">وقّف بدون رابط جديد</button><button class="btn sec" data-close="1">إلغاء</button></div>`)}
-async function lqTick(){if(GUEST||DEMO||lqBusy||!SYB()||document.visibilityState!=='visible'||!groups.length)return;const g=lvHome(),x=lvBox();if(!x)return;lqBusy=true;
-  try{const doc=await fsGet(x.q),F=Object.entries((doc&&doc.g)||{}).filter(([f,v])=>/^r[0-9a-f]{16}$/.test(f)&&v),M=new Map();for(const[f,v]of F){const k=f+v;M.set(k,lqMem.has(k)?lqMem.get(k):await LVQ.open(x.key,f,v))}
-    if((lvBox()||{}).q!==x.q){lqBusy=false;return} // تغيّر الرابط وإحنا نقرا القديم
-    lqMem=M;const N=[...M.values()].filter(Boolean).sort((a,b)=>a.t-b.t);
-    const old=new Set(((lvHome()||{}).lvd||[]).filter(d=>Date.now()-d.at>3e4).map(d=>d.k)),del=N.filter(r=>old.has(lqKey(r))).map(r=>r.id);
+async function lqTick(){if(GUEST||DEMO||lqBusy||document.visibilityState!=='visible'||!groups.length)return;const g=lvHome(),x=lvBox();if(!x)return;lqBusy=true;
+  try{const F=Object.entries(fsDecode(await lqNet(x.c+'?mask.fieldPaths=g')).g).filter(([f,v])=>/^r[0-9a-f]{16}$/.test(f)&&v),M=new Map();for(const[f,v]of F){const k=f+v;M.set(k,lqMem.has(k)?lqMem.get(k):await LVQ.open(x.key,f,v))}
+    if((lvBox()||{}).c!==x.c){lqBusy=false;return} // تغيّر الرابط وإحنا نقرا القديم
+    lqMem=M;const A=[...M.values()].filter(Boolean).sort((a,b)=>a.t-b.t),last=new Map(A.map(r=>[r.dev,r.id])),N=A.filter(r=>last.get(r.dev)===r.id);
+    const old=new Set(((lvHome()||{}).lvd||[]).filter(d=>Date.now()-d.at>3e4).map(d=>d.k)),del=A.filter(r=>last.get(r.dev)!==r.id||old.has(lqKey(r))).map(r=>r.id).slice(0,100);
     const was=JSON.stringify(lqList()),seen=lqNew;LQ=N.filter(r=>!del.includes(r.id));const L=lqList();lqNew=new Set(L.map(lqKey));
     if(JSON.stringify(L)!==was)safeRender();const nw=L.filter(r=>!seen||!seen.has(lqKey(r)));if(nw.length&&(!seen||L.length<=LQMAX))toast(nw.length===1?`طلب تسجيل جديد: ${nw[0].name}`:`عندك ${nw.length} طلبات تسجيل جديدة`);
-    if(del.length)await fsPatch(x.q,{},del.map(i=>'g.'+i))}catch(e){}
+    if(del.length)await lqWrite(x,{},del.map(i=>'g.'+i))}catch(e){}
   lqBusy=false}
 if(!GUEST&&!DEMO){setInterval(lqTick,15000);setTimeout(lqTick,1500);document.addEventListener('visibilitychange',lqTick);addEventListener('online',lqTick)}
 document.addEventListener('submit',e=>{if(e.target.id==='lvf'){e.preventDefault();lvRead(e.target.t.value)}});
