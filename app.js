@@ -570,7 +570,7 @@ function fsPages(s){const n=s.schedule.length,room=1620-96-104-170-84-40,mx=Math
   for(let p=0,i=0;p<pages;p++){const k=Math.floor(n/pages)+(p<n%pages?1:0);out.push(Array.from({length:k},(_,j)=>i+j));i+=k}return out}
 async function fsBlobs(s){const pg=fsPages(s),out=[];for(let i=0;i<pg.length;i++)out.push(await drawPost('fsched','post',{s,rounds:pg[i],page:i+1,pages:pg.length}));return out}
 /* تصاميم «صور البطولة». g = المجموعة، r = الدور (صورة الفائز أو الجماعية تتعبى في كل تصاميم دورها)، need = ما يطلع بدون صورة، np = تصميم كله أرقام وما ياخذ صورة */
-const DZ={winner:{l:'الفائز',g:'p',r:'win'},champ:{l:'اللقب',g:'p',r:'win'},path:{l:'مشوار الفائز',g:'p',np:1},duo:{l:'أفضل ثنائي',g:'p'},jump:{l:'أكبر قفزة',g:'p'},quote:{l:'كلمة البطل',g:'p',r:'win'},
+const DZ={winner:{l:'الفائز',g:'p',r:'win'},champ:{l:'اللقب',g:'p',r:'win'},path:{l:'مشوار الفائز',g:'p',r:'win'},duo:{l:'أفضل ثنائي',g:'p'},jump:{l:'أكبر قفزة',g:'p'},quote:{l:'كلمة البطل',g:'p',r:'win'},
   photo:{l:'الجماعية',g:'t',r:'grp',need:1},nums:{l:'الأرقام',g:'t',r:'grp'},race:{l:'صراع الصدارة',g:'t',np:1},match:{l:'أقرب مباراة',g:'t'},ba:{l:'قبل وبعد',g:'t',need:2},
   shot:{l:'أحلى لقطة',g:'s',need:1},light:{l:'لقطة خفيفة',g:'s',need:1},card:{l:'بطاقة اللاعب',g:'c'}};
 const AFTER=Object.keys(DZ),DZG=[['p','اللاعبين'],['t','البطولة'],['s','اللقطات'],['c','بطاقات اللاعبين']];
@@ -732,7 +732,7 @@ async function drawPost(type,fmt,o={}){
   const T=(t,x,y,{z=32,w=400,col=SAND,al='right',dir='rtl',max=0,min=18}={})=>{t=String(t);g.direction=dir;g.textAlign=al;g.fillStyle=col;if(max){fit(t,max,z,min,w);if(g.measureText(t).width>max){let u=t;while(u.length>1&&g.measureText(u+'…').width>max)u=u.slice(0,-1);t=u+'…'}}else g.font=F(w,z);g.fillText(t,x,y);return g.measureText(t).width};
   const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
   /* o.photo={cv,adj} · o.over: بس اللي فوق الصورة، والصورة تنرسم تحته وهي تتحرك بالإصبع */
-  const NW=['champ','duo','quote','photo','match','ba','shot','light'].includes(type)||type==='jump'&&!!o.photo,photo=DZ[type]&&(o.photo||o.photo2),glass=photo&&glassT(type),gh=photo||NW;
+  const NW=['champ','duo','quote','photo','match','ba','shot','light'].includes(type)||(type==='jump'||type==='path')&&!!o.photo,photo=DZ[type]&&(o.photo||o.photo2),glass=photo&&glassT(type),gh=photo||NW;
   if(photo&&!o.over)await phUse(o.photo,o.photo2);
   /* النصوص اللي تتعدل بالضغط: ET يرسم النص (أو تعديله) ويسجل مكانه في c.tx. HT نفسه وفيه كلمات بلون الكورة */
   const tx=o.tx||{};c.tx=[];const wOf=(t,z,w)=>{g.font=F(w,z);return g.measureText(t).width};
@@ -877,17 +877,25 @@ async function drawPost(type,fmt,o={}){
   const NB=(title,sub,k='')=>{const Z=story?{b:309,t:424,y0:570,y1:1236,h:1412,z:112,s:48}:sq?{b:68,t:160,y0:262,y1:742,h:896,z:86,s:38}:{b:89,t:236,y0:360,y1:876,h:1096,z:104,s:46};Z.xr=W-68;Z.w=W-136;turf(g,W,H,Z.b,Z.h-66);brandTop(Z.b);
     ET('k'+k,title,Z.xr,Z.t,{z:sq?52:60,w:700,col:LIME,max:620});ET('d',(isT(s)?'بطولة ':'لعب ')+fmtDate(sDay(s),{day:'numeric',month:'long'})+(sub?' · '+sub:''),Z.xr,Z.t+(sq?44:52),{z:sq?30:34,max:620});
     Z.end=(t,hl,L,k='')=>{HT('t'+k,t,hl,Z.xr,Z.h,{z:Z.z,max:Z.w});L.filter(Boolean).forEach((x,i)=>ET('s'+i+k,x,Z.xr,Z.h+Z.s*((sq?1.8:1.62)+i*1.42),{z:Z.s,max:Z.w,min:24}))};return Z};
+  /* نفس العناصر ومعها صورة اللاعب: لوح قصير تحت، الكتابة يمين والرسمة يسار. draw ياخذ مكان الرسمة */
+  const GP=({k,sub,n,hl,L,key=''},draw)=>{const q0=story?1.25:1,{xl,xr,w0,b}=glOpen((sq?262:276)*(story?1.25/glQ(fmt):1)),Y=v=>b.y+v*q0*(sq?.95:1),cw=story?500:530,mw=w0-cw-26,z=v=>Math.round(v*q0);
+    ET('k'+key,k,xr,Y(44),{z:z(30),w:700,col:LIME,max:mw});ET('d',(isT(s)?'بطولة ':'لعب ')+fmtDate(sDay(s),{day:'numeric',month:'long'})+(sub?' · '+sub:''),xr,Y(76),{z:z(22),col:sa(.9),max:mw,min:16});
+    NT('n'+key,n,xr,Y(118),mw,{z:z(52),mh:z(66),one:34});T(hl,xr,Y(188),{z:z(42),w:700,col:LIME,max:mw});L=L.filter(Boolean);L.forEach((t,i)=>ET('s'+i+key,t,xr,Y((L.length>1?220:226)+i*30),{z:z(23),max:mw,min:15}));
+    draw({x0:xl,x1:xl+cw,y0:Y(20),y1:Y(222),yn:Y(254)})};
   const bar=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   /* مشوار الفائز: عمود لكل جولة من اليمين، ارتفاعه مجموعه، واللي كسبه في الجولة بلون الكورة */
-  if(type==='path'){const V=winRuns(s),pts=fmtOf(s).count==='pts',Z=NB('مشوار الفائز',`${pts?'نقاطه':'أشواطه'} في كل جولة`);if(!V)return await done();
-    const {w,rows}=V,n=rows.length,br=sq?46:60,sx=Math.min(story?116:104,(CW+30)/n),bw=sx*.74,x0=W/2+(n-1)/2*sx,k=(Z.y1-Z.y0-(story?0:sq?-20:-70)-(sq?44:0))/Math.max(1,w.pts),nz=Math.min(36,sx*.42),lz=Math.min(34,bw*.46);
-    rows.forEach((x,i)=>{const cx=x0-i*sx,h0=(x.sum-(x.got||0))*k,h1=(x.got||0)*k,y=Z.y1-h0-h1;let tipY=y;bar(cx-bw/2,Z.y1-h0,bw,h0,sa(.3));bar(cx-bw/2,y,bw,h1,LIME);
-      const lab=x.rest?'راحة':'+'+x.got,inn=!x.rest&&h1>=lz*1.25;if(!inn)tipY=y-lz*1.3;if(i===n-1)seatsBall(g,cx,tipY-br-4,br,-25);T(lab,cx,inn?y+h1/2+lz*.36:y-lz*.4,{z:x.rest?Math.min(lz,bw*.42):lz,w:700,col:inn?INK:x.rest?SAND:LIME,al:'center',dir:x.rest?'rtl':'ltr'});
-      T(String(x.ri+1),cx,Z.y1+nz*1.4,{z:nz,w:700,col:sa(.85),al:'center'})});
+  if(type==='path'){const V=winRuns(s),pts=fmtOf(s).count==='pts',per=`${pts?'نقاطه':'أشواطه'} في كل جولة`;if(!V){NB('مشوار الفائز',per);return await done()}
+    const {w,rows}=V,n=rows.length,
+      bars=({cx,sx,y1,k,br,nz,lz,yn})=>{const bw=sx*(photo?.82:.74),x0=cx+(n-1)/2*sx;nz=Math.min(nz,sx*.42);lz=Math.min(lz,bw*(photo?.52:.46));
+        rows.forEach((x,i)=>{const cx=x0-i*sx,h0=(x.sum-(x.got||0))*k,h1=(x.got||0)*k,y=y1-h0-h1;let tipY=y;bar(cx-bw/2,y1-h0,bw,h0,sa(.3));bar(cx-bw/2,y,bw,h1,LIME);
+          const lab=x.rest?'راحة':'+'+x.got,inn=!x.rest&&h1>=lz*1.25;if(!inn)tipY=y-lz*1.3;if(i===n-1)seatsBall(g,cx,tipY-br-4,br,-25);T(lab,cx,inn?y+h1/2+lz*.36:y-lz*.4,{z:x.rest?Math.min(lz,bw*.42):lz,w:700,col:inn?INK:x.rest?SAND:LIME,al:'center',dir:x.rest?'rtl':'ltr'});
+          T(String(x.ri+1),cx,yn||y1+nz*1.4,{z:nz,w:700,col:sa(.85),al:'center'})})};
     const D=cntW(w.d,['تعادل واحد','تعادلين','تعادلات','تعادل']),WN=cntW(w.w,['فوز واحد','فوزين','انتصارات','فوز']),LS=cntW(w.l,['خسارة وحدة','خسارتين','خسارات','خسارة']),mates=new Set(s.schedule.flatMap((r,ri)=>r.m.flatMap(m=>m)).filter(t=>t.includes(w.id)).flat()),
-      all=!w.team&&!Object.keys(s.subs||{}).some(k=>Object.keys(s.subs[k]||{}).length)&&rows.length===s.schedule.length&&s.players.every(id=>mates.has(id));
-    Z.end(`${ename(s,w)} ${w.pts} ${unitW(fmtOf(s),w.pts)}`,`${w.pts} ${unitW(fmtOf(s),w.pts)}`,[w.l?[w.w&&WN,w.d&&D,LS].filter(Boolean).join(' و'):`${cntW(w.mp,W_MT)} بدون ولا خسارة`+(w.w&&w.d?`: ${WN} و${D}`:''),
-      !rankFor(s).eq?`معدله ${w.avg.toFixed(1)} في المباراة`:all?'وكل لاعب في البطولة كان شريكه مرة على الأقل':'']);
+      all=!w.team&&!Object.keys(s.subs||{}).some(k=>Object.keys(s.subs[k]||{}).length)&&rows.length===s.schedule.length&&s.players.every(id=>mates.has(id)),tot=`${w.pts} ${unitW(fmtOf(s),w.pts)}`,
+      L=[w.l?[w.w&&WN,w.d&&D,LS].filter(Boolean).join(' و'):`${cntW(w.mp,W_MT)} بدون ولا خسارة`+(w.w&&w.d?`: ${WN} و${D}`:''),!rankFor(s).eq?`معدله ${w.avg.toFixed(1)} في المباراة`:all?'وكل لاعب في البطولة كان شريكه مرة على الأقل':''];
+    if(photo){GP({k:'مشوار الفائز',sub:per,n:ename(s,w),hl:tot,L},Q=>{const sx=Math.min(72,(Q.x1-Q.x0)/n),br=story?24:19,lz=Math.min(26,sx*.43);bars({cx:Q.x0+sx*n/2,sx,y1:Q.y1,k:(Q.y1-Q.y0-2*br-4-lz*1.3)/Math.max(1,w.pts),br,nz:26,lz:26,yn:Q.yn})});return await done()}
+    const Z=NB('مشوار الفائز',per);bars({cx:W/2,sx:Math.min(story?116:104,(CW+30)/n),y1:Z.y1,k:(Z.y1-Z.y0-(story?0:sq?-20:-70)-(sq?44:0))/Math.max(1,w.pts),br:sq?46:60,nz:36,lz:34});
+    Z.end(`${ename(s,w)} ${tot}`,tot,L);
     return await done()}
   /* صراع الصدارة: مركز الثلاثة الأوائل بعد كل جولة، من اليمين لليسار مثل باقي الرسومات */
   if(type==='race'){const Z=NB('صراع الصدارة','المركز بعد كل جولة'),{R:RR,fin,P:RP}=rankRuns(s),top3=fin.slice(0,3),N=RR.length;if(top3.length<3||N<2)return await done();
@@ -908,13 +916,13 @@ async function drawPost(type,fmt,o={}){
   /* أكبر قفزة: كل عمود مركز، والكورة تنط من أبعد مركز وصله إلى مركزه الأخير */
   if(type==='jump'){const L=bigJumps(s),x=L.find(z=>z.id===o.pick)||L[0],key=x?x.id:'',kt=!x||x.d===L[0].d?'أكبر قفزة':'قفزة قوية';if(!x){NB(kt,'');return await done()}
     const up=`صعد ${cntW(x.d,W_PL)}`,sub=`من ${ordM(x.from)} بعد الجولة ${x.ri+1} إلى ${ordM(x.to)}`;
-    if(photo){const{xl,xr,w0,q,Y}=glOpen(196),zs=Math.round(124*q);let lx=xl;lx+=T(String(x.to),lx,Y(140),{z:zs,w:700,col:LIME,al:'left',dir:'ltr'})+20;g.strokeStyle=sa(.7);g.lineWidth=8;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(lx+48,Y(100));g.lineTo(lx+4,Y(100));g.moveTo(lx+20,Y(100)-16);g.lineTo(lx+4,Y(100));g.lineTo(lx+20,Y(100)+16);g.stroke();lx+=70;lx+=T(String(x.from),lx,Y(140),{z:zs,w:700,al:'left',dir:'ltr'});
-      const mw=xr-lx-36;ET('k'+key,kt,xr,Y(50),{z:Math.round(34*q),w:700,col:LIME,max:mw});NT('n'+key,ename(s,x.o),xr,Y(101),mw,{z:Math.round(72*q),one:44,mh:78*q});ET('s0'+key,sub,xr,Y(172),{z:Math.round(32*q),max:mw,min:20});return await done()}
-    const Z=NB(kt,'',key),n=x.d+1,br=sq?46:60,sx=Math.min(210,(CW+30)/n),bw=sx*.76,x0=W/2+(n-1)/2*sx,yb=Z.y1+(sq?40:50),h0=(yb-Z.y0)*.26,h1=yb-Z.y0-(story?0:sq?-10:-60)-br*.4,hi=i=>h0+(h1-h0)*i/(n-1),bx=i=>x0-sx*i;
-    for(let i=0;i<n;i++){const e=i===n-1,nz=Math.min(76,bw*.62,h0*.6);bar(bx(i)-bw/2,yb-hi(i),bw,hi(i),e?LIME:sa(i?.3:.5));T(String(x.from-i),bx(i),yb-hi(i)+nz*1.12,{z:Math.round(nz),w:700,col:e||!i?INK:SAND,al:'center'})}
-    const b0=Math.min(br,sx*.6),p0=[bx(0),yb-hi(0)-b0-10],p1=[bx(n-1),yb-hi(n-1)-b0-4],cp=[p0[0]-(p0[0]-p1[0])*.35,p1[1]-b0*.6],pt=t=>[0,1].map(k=>(1-t)**2*p0[k]+2*t*(1-t)*cp[k]+t*t*p1[k]),nd=Math.max(7,Math.round(Math.hypot(p0[0]-p1[0],p0[1]-p1[1])/44));
-    for(let i=1;i<nd;i++){const[a,b]=pt(i/nd);if(Math.hypot(a-p1[0],b-p1[1])<b0*1.4||Math.hypot(a-p0[0],b-p0[1])<b0*1.3)continue;dot(a,b,4+5*i/nd,`rgba(205,235,75,${.4+.55*i/nd})`)}
-    seatsRing(g,...p0,b0*.94,b0*.12);seatsBall(g,...p1,b0,-25);
+    const n=x.d+1,steps=({cx,sx,yb,h0,h1,br,nz:nz0})=>{const bw=sx*.76,x0=cx+(n-1)/2*sx,hi=i=>h0+(h1-h0)*i/(n-1),bx=i=>x0-sx*i;
+      for(let i=0;i<n;i++){const e=i===n-1,nz=Math.min(nz0,bw*.62,h0*.6);bar(bx(i)-bw/2,yb-hi(i),bw,hi(i),e?LIME:sa(i?.3:.5));T(String(x.from-i),bx(i),yb-hi(i)+nz*1.12,{z:Math.round(nz),w:700,col:e||!i?INK:SAND,al:'center'})}
+      const b0=Math.min(br,sx*.6),p0=[bx(0),yb-hi(0)-b0-(photo?4:10)],p1=[bx(n-1),yb-hi(n-1)-b0-4],cp=[p0[0]-(p0[0]-p1[0])*.35,p1[1]-b0*.6],pt=t=>[0,1].map(k=>(1-t)**2*p0[k]+2*t*(1-t)*cp[k]+t*t*p1[k]),nd=Math.max(7,Math.round(Math.hypot(p0[0]-p1[0],p0[1]-p1[1])/(photo?26:44))),ds=photo?.6:1;
+      for(let i=1;i<nd;i++){const[a,b]=pt(i/nd);if(Math.hypot(a-p1[0],b-p1[1])<b0*1.4||Math.hypot(a-p0[0],b-p0[1])<b0*1.3)continue;dot(a,b,(4+5*i/nd)*ds,`rgba(205,235,75,${.4+.55*i/nd})`)}
+      seatsRing(g,...p0,b0*.94,b0*.12);seatsBall(g,...p1,b0,-25)};
+    if(photo){GP({k:kt,n:ename(s,x.o),hl:up,L:[`من ${ordM(x.from)} بعد الجولة ${x.ri+1}`,`إلى ${ordM(x.to)} في النهاية`],key},Q=>{const sx=Math.min(112,(Q.x1-Q.x0)/n),br=story?30:24,h=Q.yn-Q.y0;steps({cx:Q.x0+sx*n/2,sx,yb:Q.yn,h0:h*.3,h1:h-2*br-6,br,nz:42})});return await done()}
+    const Z=NB(kt,'',key),yb=Z.y1+(sq?40:50),br=sq?46:60;steps({cx:W/2,sx:Math.min(210,(CW+30)/n),yb,h0:(yb-Z.y0)*.26,h1:yb-Z.y0-(story?0:sq?-10:-60)-br*.4,br,nz:76});
     Z.end(`${ename(s,x.o)} ${up}`,up,[sub],key);
     return await done()}
 
