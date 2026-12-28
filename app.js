@@ -577,7 +577,7 @@ const AFTER=Object.keys(DZ),DZG=[['p','اللاعبين'],['t','البطولة']
 const glassT=t=>t==='winner'||t==='card';
 /* مكتبة صور كل بطولة: محفوظة في IndexedDB على هذا الجهاز بس (وضع التجربة له مكتبة لحاله)، ومعها مكان كل صورة ونصوص التصاميم.
    MD.use[key]=رقم الصورة، MD.adj[key][المقاس]={k,u,v}: k=1 تعبّي الإطار، وأقل منها تطلع الصورة كاملة. u,v = نقطة الصورة اللي في نص الإطار */
-const mdNew=sid=>({sid,ready:false,lib:[],use:{},adj:{},tx:{},who:{},pick:{}});let MD=mdNew(null);
+const mdNew=sid=>({sid,ready:false,lib:[],use:{},adj:{},tx:{},who:{},pick:{},sz:{}});let MD=mdNew(null);
 const mdOpen=()=>mdOpen.p||(mdOpen.p=new Promise((ok,no)=>{const r=indexedDB.open(DEMO?'padel-media-demo':'padel-media',1);
   r.onupgradeneeded=()=>{r.result.createObjectStore('ph',{keyPath:'id'}).createIndex('sid','sid');r.result.createObjectStore('set',{keyPath:'sid'})};
   r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();mdOpen.p=null};d.onclose=()=>{mdOpen.p=null};ok(d)};r.onerror=()=>no(r.error)}).catch(e=>{mdOpen.p=null;throw e}));
@@ -588,8 +588,8 @@ const mdPh=r=>({id:r.id,w:r.w,h:r.h,cv:null,bg:null,ld:null,blob:new Blob([r.buf
 const phFree=x=>{if(x.cv){x.cv.width=x.cv.height=0;x.cv=null}};
 function mdLoad(s){if(MD.sid===s.id)return MD.wait;MD.lib.forEach(x=>{phFree(x);URL.revokeObjectURL(x.th)});ppOv=null;const M=MD=mdNew(s.id);
   return M.wait=(async()=>{try{const[set,L]=await Promise.all([mdTx('set','readonly',o=>o.get(s.id)),mdTx('ph','readonly',o=>o.index('sid').getAll(s.id))]);
-    if(set)['use','adj','tx','who','pick'].forEach(k=>{M[k]=set[k]||{}});M.lib=(L||[]).sort((a,b)=>a.at-b.at).map(mdPh)}catch(e){console.error(e)}M.ready=true})()}
-const mdSave=()=>{const{sid,use,adj,tx,who,pick}=MD;if(sid)mdTx('set','readwrite',o=>o.put(JSON.parse(JSON.stringify({sid,use,adj,tx,who,pick})))).catch(e=>console.error(e))};
+    if(set)['use','adj','tx','who','pick','sz'].forEach(k=>{M[k]=set[k]||{}});M.lib=(L||[]).sort((a,b)=>a.at-b.at).map(mdPh)}catch(e){console.error(e)}M.ready=true})()}
+const mdSave=()=>{const{sid,use,adj,tx,who,pick,sz}=MD;if(sid)mdTx('set','readwrite',o=>o.put(JSON.parse(JSON.stringify({sid,use,adj,tx,who,pick,sz})))).catch(e=>console.error(e))};
 const jpg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 /* صورة صورة، ونقفل كل وحدة قبل اللي بعدها، عشان ذاكرة الآيفون */
 async function mdAdd(files){const M=MD,ids=[];let bad=0,lost=0;M.busy=[0,files.length];phStrip();
@@ -613,7 +613,9 @@ function mdDel(id){const x=MD.lib.find(p=>p.id===id);if(!x)return;MD.lib=MD.lib.
 const phOf=(t,s,pid,i)=>{if(!s||MD.sid!==s.id)return null;const k=mdKey(t,pid,i),p=MD.use[k]&&MD.lib.find(x=>x.id===MD.use[k]);
   return p?{p,w:p.w,h:p.h,get cv(){return p.cv},get bg(){return p.bg},get adj(){return MD.adj[k]||(MD.adj[k]={})}}:null};
 const picsOf=(t,s,pid)=>t==='ba'?[phOf(t,s,pid,0),phOf(t,s,pid,1)]:[phOf(t,s,pid)];
-const dzOpt=(t,s,pid)=>{const[a,b]=picsOf(t,s,pid);return{s,pid,photo:a,photo2:b,tx:MD.tx[t]||{},who:MD.who[t],pick:MD.pick[t]}};
+const dzOpt=(t,s,pid)=>{const[a,b]=picsOf(t,s,pid);return{s,pid,photo:a,photo2:b,tx:MD.tx[t]||{},who:MD.who[t],pick:MD.pick[t],sz:MD.sz[t]}};
+/* حجم المحتوى فوق الصورة: نسبة اللوح من ارتفاع التصميم. الدرجة 0 شريط قصير، والأصل 1 */
+const GSZ=[0,.37,.44,.51,.58],GSZ0=1,gszOf=v=>v==null?GSZ0:Math.max(0,Math.min(GSZ.length-1,v)),gszT=t=>t==='path'||t==='jump';
 const dzMiss=(t,s,pid)=>{const n=(DZ[t]||{}).need||0;return picsOf(t,s,pid).filter(Boolean).length<n?(n>1?'اختر الصورتين أول':'اختر الصورة أول'):t==='quote'&&!((MD.tx.quote||{}).q||'').trim()?'اكتب جملة الفائز أول':''};
 /* الصور ما تبقى كلها مفتوحة: نفتح اللي تنرسم بس، والباقي JPEG */
 const phB=x=>x.p||x;
@@ -877,10 +879,16 @@ async function drawPost(type,fmt,o={}){
   const NB=(title,sub,k='')=>{const Z=story?{b:309,t:424,y0:570,y1:1236,h:1412,z:112,s:48}:sq?{b:68,t:160,y0:262,y1:742,h:896,z:86,s:38}:{b:89,t:236,y0:360,y1:876,h:1096,z:104,s:46};Z.xr=W-68;Z.w=W-136;turf(g,W,H,Z.b,Z.h-66);brandTop(Z.b);
     ET('k'+k,title,Z.xr,Z.t,{z:sq?52:60,w:700,col:LIME,max:620});ET('d',(isT(s)?'بطولة ':'لعب ')+fmtDate(sDay(s),{day:'numeric',month:'long'})+(sub?' · '+sub:''),Z.xr,Z.t+(sq?44:52),{z:sq?30:34,max:620});
     Z.end=(t,hl,L,k='')=>{HT('t'+k,t,hl,Z.xr,Z.h,{z:Z.z,max:Z.w});L.filter(Boolean).forEach((x,i)=>ET('s'+i+k,x,Z.xr,Z.h+Z.s*((sq?1.8:1.62)+i*1.42),{z:Z.s,max:Z.w,min:24}))};return Z};
-  /* نفس العناصر ومعها صورة اللاعب: لوح قصير تحت، الكتابة يمين والرسمة يسار. draw ياخذ مكان الرسمة */
-  const GP=({k,sub,n,hl,L,key=''},draw)=>{const q0=story?1.25:1,{xl,xr,w0,b}=glOpen((sq?262:276)*(story?1.25/glQ(fmt):1)),Y=v=>b.y+v*q0*(sq?.95:1),cw=story?500:530,mw=w0-cw-26,z=v=>Math.round(v*q0);
-    ET('k'+key,k,xr,Y(44),{z:z(30),w:700,col:LIME,max:mw});ET('d',(isT(s)?'بطولة ':'لعب ')+fmtDate(sDay(s),{day:'numeric',month:'long'})+(sub?' · '+sub:''),xr,Y(76),{z:z(22),col:sa(.9),max:mw,min:16});
-    NT('n'+key,n,xr,Y(118),mw,{z:z(52),mh:z(66),one:34});T(hl,xr,Y(188),{z:z(42),w:700,col:LIME,max:mw});L=L.filter(Boolean);L.forEach((t,i)=>ET('s'+i+key,t,xr,Y((L.length>1?220:226)+i*30),{z:z(23),max:mw,min:15}));
+  /* نفس العناصر ومعها صورة اللاعب في لوح تحت. الكبير: الكتابة فوق والرسمة تحتها بالعرض. القصير: الكتابة يمين والرسمة يسار. draw ياخذ مكان الرسمة */
+  const GP=({k,sub,n,hl,L,key=''},draw)=>{const lv=gszOf(o.sz),dt=(isT(s)?'بطولة ':'لعب ')+fmtDate(sDay(s),{day:'numeric',month:'long'})+(sub?' · '+sub:'');L=L.filter(Boolean);
+    if(lv){const h=H*(GSZ[lv]+(sq?.06:0)),u=Math.min(1.45,1+(h/486-1)*.55),{xl,xr,w0,b}=glOpen(h/glQ(fmt)),Y=v=>b.y+v*u,z=v=>Math.round(v*u);
+      const kw=ET('k'+key,k,xr,Y(52),{z:z(36),w:700,col:LIME,max:w0*.5});ET('d',dt,xl,Y(51),{z:z(25),col:sa(.9),al:'left',max:w0-kw-24,min:18});
+      const hw=T(hl,xl,Y(131),{z:z(60),w:700,col:LIME,al:'left',max:w0*.48,min:34});NT('n'+key,n,xr,Y(110),w0-hw-30,{z:z(62),mh:z(84),one:40});
+      L.forEach((t,i)=>ET('s'+i+key,t,xr,Y(180+i*38),{z:z(28),max:w0,min:20}));/* الرسمة تطلع لجنب السطور: العالي منها يسار والسطور يمين */
+      draw({x0:xl,x1:xr,y0:Y(158),y1:b.y+b.h-z(58),yn:b.y+b.h-z(22),u,big:1});return}
+    const q0=story?1.25:1,{xl,xr,w0,b}=glOpen((sq?262:276)*(story?1.25/glQ(fmt):1)),Y=v=>b.y+v*q0*(sq?.95:1),cw=story?500:530,mw=w0-cw-26,z=v=>Math.round(v*q0);
+    ET('k'+key,k,xr,Y(44),{z:z(30),w:700,col:LIME,max:mw});ET('d',dt,xr,Y(76),{z:z(22),col:sa(.9),max:mw,min:16});
+    NT('n'+key,n,xr,Y(118),mw,{z:z(52),mh:z(66),one:34});T(hl,xr,Y(188),{z:z(42),w:700,col:LIME,max:mw});L.forEach((t,i)=>ET('s'+i+key,t,xr,Y((L.length>1?220:226)+i*30),{z:z(23),max:mw,min:15}));
     draw({x0:xl,x1:xl+cw,y0:Y(20),y1:Y(222),yn:Y(254)})};
   const bar=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   /* مشوار الفائز: عمود لكل جولة من اليمين، ارتفاعه مجموعه، واللي كسبه في الجولة بلون الكورة */
@@ -893,7 +901,7 @@ async function drawPost(type,fmt,o={}){
     const D=cntW(w.d,['تعادل واحد','تعادلين','تعادلات','تعادل']),WN=cntW(w.w,['فوز واحد','فوزين','انتصارات','فوز']),LS=cntW(w.l,['خسارة وحدة','خسارتين','خسارات','خسارة']),mates=new Set(s.schedule.flatMap((r,ri)=>r.m.flatMap(m=>m)).filter(t=>t.includes(w.id)).flat()),
       all=!w.team&&!Object.keys(s.subs||{}).some(k=>Object.keys(s.subs[k]||{}).length)&&rows.length===s.schedule.length&&s.players.every(id=>mates.has(id)),tot=`${w.pts} ${unitW(fmtOf(s),w.pts)}`,
       L=[w.l?[w.w&&WN,w.d&&D,LS].filter(Boolean).join(' و'):`${cntW(w.mp,W_MT)} بدون ولا خسارة`+(w.w&&w.d?`: ${WN} و${D}`:''),!rankFor(s).eq?`معدله ${w.avg.toFixed(1)} في المباراة`:all?'وكل لاعب في البطولة كان شريكه مرة على الأقل':''];
-    if(photo){GP({k:'مشوار الفائز',sub:per,n:ename(s,w),hl:tot,L},Q=>{const sx=Math.min(72,(Q.x1-Q.x0)/n),br=story?24:19,lz=Math.min(26,sx*.43);bars({cx:Q.x0+sx*n/2,sx,y1:Q.y1,k:(Q.y1-Q.y0-2*br-4-lz*1.3)/Math.max(1,w.pts),br,nz:26,lz:26,yn:Q.yn})});return await done()}
+    if(photo){GP({k:'مشوار الفائز',sub:per,n:ename(s,w),hl:tot,L},Q=>{const u=Q.u||1,sx=Math.min(Q.big?118:72,(Q.x1-Q.x0)/n),br=Q.big?28*u:story?24:19,lz=Math.min(Q.big?34*u:26,sx*.43);bars({cx:Q.x0+sx*n/2,sx,y1:Q.y1,k:(Q.y1-Q.y0-2*br-4-lz*1.3)/Math.max(1,w.pts),br,nz:Q.big?30*u:26,lz,yn:Q.yn})});return await done()}
     const Z=NB('مشوار الفائز',per);bars({cx:W/2,sx:Math.min(story?116:104,(CW+30)/n),y1:Z.y1,k:(Z.y1-Z.y0-(story?0:sq?-20:-70)-(sq?44:0))/Math.max(1,w.pts),br:sq?46:60,nz:36,lz:34});
     Z.end(`${ename(s,w)} ${tot}`,tot,L);
     return await done()}
@@ -921,7 +929,7 @@ async function drawPost(type,fmt,o={}){
       const b0=Math.min(br,sx*.6),p0=[bx(0),yb-hi(0)-b0-(photo?4:10)],p1=[bx(n-1),yb-hi(n-1)-b0-4],cp=[p0[0]-(p0[0]-p1[0])*.35,p1[1]-b0*.6],pt=t=>[0,1].map(k=>(1-t)**2*p0[k]+2*t*(1-t)*cp[k]+t*t*p1[k]),nd=Math.max(7,Math.round(Math.hypot(p0[0]-p1[0],p0[1]-p1[1])/(photo?26:44))),ds=photo?.6:1;
       for(let i=1;i<nd;i++){const[a,b]=pt(i/nd);if(Math.hypot(a-p1[0],b-p1[1])<b0*1.4||Math.hypot(a-p0[0],b-p0[1])<b0*1.3)continue;dot(a,b,(4+5*i/nd)*ds,`rgba(205,235,75,${.4+.55*i/nd})`)}
       seatsRing(g,...p0,b0*.94,b0*.12);seatsBall(g,...p1,b0,-25)};
-    if(photo){GP({k:kt,n:ename(s,x.o),hl:up,L:[`من ${ordM(x.from)} بعد الجولة ${x.ri+1}`,`إلى ${ordM(x.to)} في النهاية`],key},Q=>{const sx=Math.min(112,(Q.x1-Q.x0)/n),br=story?30:24,h=Q.yn-Q.y0;steps({cx:Q.x0+sx*n/2,sx,yb:Q.yn,h0:h*.3,h1:h-2*br-6,br,nz:42})});return await done()}
+    if(photo){GP({k:kt,n:ename(s,x.o),hl:up,L:[`من ${ordM(x.from)} بعد الجولة ${x.ri+1}`,`إلى ${ordM(x.to)} في النهاية`],key},Q=>{const u=Q.u||1,sx=Math.min(Q.big?190:112,(Q.x1-Q.x0)/n),br=Q.big?34*u:story?30:24,h=Q.yn-Q.y0-(Q.big?20*u:0);steps({cx:Q.x0+sx*n/2,sx,yb:Q.yn,h0:h*.3,h1:h-2*br-6,br,nz:Q.big?60*u:42})});return await done()}
     const Z=NB(kt,'',key),yb=Z.y1+(sq?40:50),br=sq?46:60;steps({cx:W/2,sx:Math.min(210,(CW+30)/n),yb,h0:(yb-Z.y0)*.26,h1:yb-Z.y0-(story?0:sq?-10:-60)-br*.4,br,nz:76});
     Z.end(`${ename(s,x.o)} ${up}`,up,[sub],key);
     return await done()}
@@ -1101,7 +1109,7 @@ function ppCtl(){const el=$('#ppctl');if(!el)return;const t=orgPage,P=PP||(PP=pp
     if(dzEdited(t))h+='<div style="margin-top:12px"><button class="btn sec" id="dzreset">رجّع الأصل</button></div>'}
   el.innerHTML=h;phStrip()}
 const dzKeys=t=>t==='ba'?['ba:0','ba:1']:[mdKey(t,ppPid)];
-const dzEdited=t=>Object.keys(MD.tx[t]||{}).length||MD.who[t]||MD.pick[t]||dzKeys(t).some(k=>MD.adj[k]&&Object.values(MD.adj[k]).some(a=>a.m));
+const dzEdited=t=>Object.keys(MD.tx[t]||{}).length||MD.who[t]||MD.pick[t]||MD.sz[t]!=null||dzKeys(t).some(k=>MD.adj[k]&&Object.values(MD.adj[k]).some(a=>a.m));
 const mdBusy=()=>MD.busy?`<span class="phn">${LDB}${MD.busy[0]} من ${MD.busy[1]}</span>`:'';
 const phAddT=()=>`<label class="pht padd">${mdBusy()||'<b>+</b>صور'}<input type="file" id="ppphoto" accept="image/*" multiple ${MD.busy?'disabled':''}></label>`;
 let ppSlot=0;
@@ -1109,6 +1117,7 @@ let ppSlot=0;
 function phStrip(){if(orgPage==='all'){const e=$('#glib');if(e)e.innerHTML=glibHTML();return}
   const pc=$('#phct'),t=orgPage,s=postTour();if(!pc||!AFTER.includes(t)||!s)return;if(t!=='ba')ppSlot=0;const pic=phOf(t,s,ppPid,ppSlot),old=pc.querySelector('.phs'),x=old?old.scrollLeft:0;
   pc.innerHTML=`<p class="foot" style="text-align:center">اضغط على الكتابة وعدّلها${pic?'، وحرّك الصورة بإصبعك وكبّرها بإصبعين':''}.</p>`+(pic?`<div class="phz"><button data-phz="-1" aria-label="تصغير الصورة">−</button><button data-phz="1" aria-label="تكبير الصورة">+</button><button data-phz="0">${phAdj(pic,t,ppF,ppSlot).k<.99?'عبّي الإطار':'الصورة كاملة'}</button></div>`:'')+
+    (pic&&gszT(t)?(z=>`<div class="grp" style="margin-top:12px"><div class="rw"><span class="gr">حجم المحتوى</span><div class="stp"><b>${z+1}</b><div class="pill"><button data-gsz="-1" aria-label="تصغير المحتوى" ${z?'':'disabled'}>−</button><button data-gsz="1" aria-label="تكبير المحتوى" ${z<GSZ.length-1?'':'disabled'}>+</button></div></div></div></div>`)(gszOf(MD.sz[t])):'')+
     (t==='ba'?`<div class="seg two wide" style="margin-top:12px">${['صورة قبل','صورة بعد'].map((l,i)=>`<button data-phslot="${i}" class="${ppSlot===i?'on':''}" aria-pressed="${ppSlot===i}">${l}</button>`).join('')}</div>`:'')+
     (DZ[t].np?'':`<div class="phs noswipe">${phAddT()}${pic&&!DZ[t].need?'<button class="pht pnone" id="ppnophoto">بدون صورة</button>':''}${MD.lib.map((p,i)=>`<button class="pht" data-phu="${p.id}" aria-label="صورة ${i+1}" aria-pressed="${!!pic&&pic.p===p}"><img src="${p.th}" alt=""></button>`).join('')}</div>`);
   const n=pc.querySelector('.phs');if(n)n.scrollLeft=x}
@@ -1160,7 +1169,7 @@ function phDone(){const O=ppOv;if(!O||!O.pic)return;const a=phAdj(O.pic,O.t,O.f,
 const cardIds=s=>rankFor(s).arr.filter(x=>x.mp).flatMap(x=>x.team||[x.id]);
 let galF='story',galSid=null,galOn=new Set(),galC=new Map(),galQ=0,galY=0;
 const galItems=s=>AFTER.filter(k=>k!=='card').map(k=>({id:k,k,l:DZ[k].l,g:DZ[k].g})).filter(x=>dzHas(s,x.k)).concat(cardIds(s).map(p=>({id:'card:'+p,k:'card',pid:p,l:nm(s,p),g:'c'})));
-const galKey=(s,x)=>JSON.stringify([s.id,galF,x.id,(x.k==='ba'?['ba:0','ba:1']:[x.id]).map(k=>[MD.use[k],MD.adj[k]&&MD.adj[k][galF]]),MD.tx[x.k],MD.who[x.k],MD.pick[x.k],s.scores,s.subs,s.dec,s.name,s.day,s.players.map(p=>nm(s,p)),ident(),x.pid&&tourCount(s,x.pid),x.k==='champ'&&nextTour(s)]);
+const galKey=(s,x)=>JSON.stringify([s.id,galF,x.id,(x.k==='ba'?['ba:0','ba:1']:[x.id]).map(k=>[MD.use[k],MD.adj[k]&&MD.adj[k][galF]]),MD.tx[x.k],MD.who[x.k],MD.pick[x.k],MD.sz[x.k],s.scores,s.subs,s.dec,s.name,s.day,s.players.map(p=>nm(s,p)),ident(),x.pid&&tourCount(s,x.pid),x.k==='champ'&&nextTour(s)]);
 const galSel=s=>galItems(s).filter(x=>galOn.has(x.id)&&!dzMiss(x.k,s,x.pid));
 const galRdy=(s,x)=>{const c=galC.get(x.id);return c&&c.blob&&c.key===galKey(s,x)?c:null};
 const glibHTML=()=>`<div class="phs noswipe">${phAddT()}${MD.lib.map((p,i)=>`<button class="pht" data-phs="${p.id}" aria-label="صورة ${i+1}"><img src="${p.th}" alt="">${Object.values(MD.use).includes(p.id)?'<i>✓</i>':''}</button>`).join('')}</div><p class="foot">${MD.lib.length?'اضغط على الصورة وحدد وين تنحط. الصور محفوظة على هذا الجهاز بس.':'ارفع الجماعية واللقطات مع بعض، وتبقى محفوظة على هذا الجهاز.'}</p>`;
@@ -1253,8 +1262,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.phu){mdSet(postTour(),mdKey(orgPage,ppPid,ppSlot),d.phu);ppCtl();ppDraw();return}
   if(d.phslot){ppSlot=+d.phslot;if(ppOv&&ppOv.pics[ppSlot])ppOv.cur=ppSlot;phStrip();return}
   if(d.dzo!=null){const M=MD[d.k];if(d.dzo&&!(d.k==='pick'&&b===b.parentNode.firstElementChild))M[orgPage]=d.dzo;else delete M[orgPage];mdSave();ppCtl();ppDraw();return}
-  if(b.id==='dzreset'){const t=orgPage;['tx','who','pick'].forEach(k=>delete MD[k][t]);dzKeys(t).forEach(k=>delete MD.adj[k]);mdSave();ppCtl();ppDraw();toast('رجع الأصل');return}
+  if(b.id==='dzreset'){const t=orgPage;['tx','who','pick','sz'].forEach(k=>delete MD[k][t]);dzKeys(t).forEach(k=>delete MD.adj[k]);mdSave();ppCtl();ppDraw();toast('رجع الأصل');return}
   if(b.id==='galshare'||b.id==='galsave'){const s=postTour(),L=galSel(s).map(x=>galRdy(s,x));if(L.length&&L.every(Boolean))(b.id==='galsave'?saveBlob:shareBlob)(L.map(c=>c.blob),'nuqta.png');return}
+  if(d.gsz){const t=orgPage,z=gszOf(gszOf(MD.sz[t])+ +d.gsz);if(z===GSZ0)delete MD.sz[t];else MD.sz[t]=z;mdSave();ppCtl();ppDraw();return}
   if(d.phz){const O=ppOv;if(!O||!O.pic)return;const B=phBox(O.t,O.f,O.cur),m={x:B.w/2,y:B.y+B.h/2},z=+d.phz;if(z)phMove(m,m,z>0?1.2:1/1.2);else{const a=phAdj(O.pic,O.t,O.f,O.cur);O.pic.adj[O.f]=a.k<.99?phCov(O.pic,O.t,B):phFull(O.pic,O.t,O.f,B);phMove(m,m,1)}phDone();return}
   if(d.ppadd){ppAddSheet(d.ppadd);return}
   if(d.ppdel!=null){const P=PP||(PP=ppLoad()),k=ppAddK;if(P.cx&&P.cx[k])P.cx[k]=P.cx[k].filter(v=>v!==d.ppdel);ppSave();ppAddSheet(k);ppCtl();return}
