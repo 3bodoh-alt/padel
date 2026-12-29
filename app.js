@@ -2295,7 +2295,8 @@ if(!inClaude){
 }
 /* واجهة صغيرة لملف app-ux.js (الشكل والتجربة بس) */
 window.APP={fmtSheet,get fmtName(){if(!groups.length||isTourG(grp()))return '';const f=fmtOf(Object.assign({},cfg,grp().fmt||{}));return f.mode==='fixed'?'فرق ثابتة':f.fmt==='mex'?'مكسيكانو':'أمريكانو'},get tab(){return tab},get orgPage(){return orgPage},get db(){return db},DEMO,GUEST,get JOINED(){return !!JOIN},get ACCT(){return !!AC},PARTNER:!!PARTNER,get PTN(){return !!ptG()},ptSheet,ptMySheet,ptJoinSheet,acSheet,get SYNC(){return !!SYB()},joinSheet,syLeave,render,openSheet,closeSheet,toast,identSheet,rosterSheet,groupSheet,setDemo,backup,
-  get unpaid(){try{const g=farTour()||grp(),L=(g&&g.reg&&g.reg.list)||[];return L.slice(0,regCap()).filter(e=>!(e.paid||e.free)).length+Math.min(lqList().length,99)}catch(e){return 0}},
+  /* الرقم الأحمر على «المنظّم»: طلبات اللاعبين الجديدة بس. اللي ما دفعوا ما يطلع عنهم إشعار */
+  get newReqs(){try{return Math.min(lqList().length,99)}catch(e){return 0}},
   go(t,op){if(t==='org'&&op)toTour();tab=t;if(op!==undefined)orgPage=op;render();window.scrollTo(0,0)},
   // للحركات (motion.js): قراءة بس
   mot(){if(!groups.length)return null;const a=active(),s=a||sessions[0];if(!s)return{sid:null,gid};const {arr,eq}=rankFor(s),u=arr[0]&&arr[0].team?'w':eq?'p':'a';
