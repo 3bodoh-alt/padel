@@ -46,8 +46,8 @@ async function open(key,id,txt){try{if(typeof txt!=='string'||txt.length>1500)re
 /* مشروع Firebase لطلبات اللاعبين بس، منفصل عن البطولات: لو أحد أغرقه ما تتأثر النتايج المباشرة ولا ربط الأجهزة. قواعده في docs/requests-firestore.rules */
 const base=fb=>{let o=fb||'';try{o=o||localStorage.getItem('padel-fb-base')||''}catch(_){}return o?o.replace(/t\/$/,'q/'):'https://firestore.googleapis.com/v1/projects/nuqta-requests/databases/(default)/documents/q/'};
 /* رابط مرسل الإشعارات (docs/push-sender.gs). فاضي = الإشعارات مخفية */
-const PUSH_URL='';
-const pushUrl=()=>{let o='';try{o=localStorage.getItem('padel-push-url')||''}catch(_){}return /^http:\/\/localhost:\d+\//.test(o)?o:PUSH_URL};
+const PUSH_URL='https://script.google.com/macros/s/AKfycbyOXKyM1XzeuqbhqZ5KhHOd2-XA7js1ilI2etW4LmEdlQBULJ1dabjifopSb9a851Mx/exec';
+const pushUrl=()=>{let o='',t='';try{o=localStorage.getItem('padel-push-url')||'';t=localStorage.getItem('padel-fb-base')||''}catch(_){}return /^http:\/\/localhost:\d+\//.test(o)?o:t?'':PUSH_URL};
 /* الصندوق ومفتاحه لـ sw.js، لأنه ما يقدر يقرا localStorage. pushBox(x) يحفظ، pushBox(null) يمسح، pushBox() يقرا */
 const pushBox=x=>new Promise((ok,no)=>{const q=indexedDB.open('padel-push',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);
  q.onsuccess=()=>{const d=q.result,t=d.transaction('kv',x===undefined?'readonly':'readwrite'),s=t.objectStore('kv'),r=x===undefined?s.get('box'):x?s.put(x,'box'):s.delete('box');t.oncomplete=()=>{d.close();ok(x===undefined?r.result:undefined)};t.onerror=()=>{d.close();no(t.error)}}});
