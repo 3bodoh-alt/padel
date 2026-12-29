@@ -11,7 +11,7 @@ var P = function () { return PropertiesService.getScriptProperties(); };
 function setup() {
   var p = P();
   if (!p.getProperty('d')) {
-    var d; do { d = rnd() % N; } while (d === 0n);
+    var d; do { d = rnd() % N; } while (d === B0);
     p.setProperties({ d: d.toString(16), box: SEED, tok: hex(sha(Utilities.getUuid() + Utilities.getUuid())), subs: '[]', seen: '[]' });
   }
   if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'check'; })) ScriptApp.newTrigger('check').timeBased().everyMinutes(15).create();
@@ -66,19 +66,21 @@ function jwt(aud) {
 }
 
 /* ES256 على منحنى P-256، لأن Apps Script ما يوقّع به */
+// محرر Apps Script ما يقبل كتابة الأرقام الكبيرة بحرف n
+var B0 = BigInt(0), B1 = BigInt(1), B2 = BigInt(2), B3 = BigInt(3), B4 = BigInt(4), B8 = BigInt(8);
 var H = function (s) { return BigInt('0x' + s); };
 var Q = H('ffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), N = H('ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
-var G = [H('6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), H('4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5'), 1n];
-function mod(a, m) { a %= m; return a < 0n ? a + m : a; }
-function inv(a, m) { var r0 = m, r1 = mod(a, m), t0 = 0n, t1 = 1n; while (r1) { var q = r0 / r1, r = r0 - q * r1, t = t0 - q * t1; r0 = r1; r1 = r; t0 = t1; t1 = t; } return mod(t0, m); }
-function dbl(p) { if (!p[2]) return p; var z2 = mod(p[2] * p[2], Q), y2 = mod(p[1] * p[1], Q), s = mod(4n * p[0] * y2, Q), m = mod(3n * (p[0] - z2) * (p[0] + z2), Q), x = mod(m * m - 2n * s, Q); return [x, mod(m * (s - x) - 8n * y2 * y2, Q), mod(2n * p[1] * p[2], Q)]; }
+var G = [H('6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), H('4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5'), B1];
+function mod(a, m) { a %= m; return a < B0 ? a + m : a; }
+function inv(a, m) { var r0 = m, r1 = mod(a, m), t0 = B0, t1 = B1; while (r1) { var q = r0 / r1, r = r0 - q * r1, t = t0 - q * t1; r0 = r1; r1 = r; t0 = t1; t1 = t; } return mod(t0, m); }
+function dbl(p) { if (!p[2]) return p; var z2 = mod(p[2] * p[2], Q), y2 = mod(p[1] * p[1], Q), s = mod(B4 * p[0] * y2, Q), m = mod(B3 * (p[0] - z2) * (p[0] + z2), Q), x = mod(m * m - B2 * s, Q); return [x, mod(m * (s - x) - B8 * y2 * y2, Q), mod(B2 * p[1] * p[2], Q)]; }
 function add(p, q) {
   if (!p[2]) return q; if (!q[2]) return p;
   var a = mod(p[2] * p[2], Q), b = mod(q[2] * q[2], Q), u = mod(p[0] * b, Q), h = mod(q[0] * a - u, Q), s = mod(p[1] * b * q[2], Q), r = mod(q[1] * a * p[2] - s, Q);
-  if (!h) return r ? [0n, 1n, 0n] : dbl(p);
-  var h2 = mod(h * h, Q), h3 = mod(h * h2, Q), v = mod(u * h2, Q), x = mod(r * r - h3 - 2n * v, Q); return [x, mod(r * (v - x) - s * h3, Q), mod(h * p[2] * q[2], Q)];
+  if (!h) return r ? [B0, B1, B0] : dbl(p);
+  var h2 = mod(h * h, Q), h3 = mod(h * h2, Q), v = mod(u * h2, Q), x = mod(r * r - h3 - B2 * v, Q); return [x, mod(r * (v - x) - s * h3, Q), mod(h * p[2] * q[2], Q)];
 }
-function mul(k) { var r = [0n, 1n, 0n], p = G; while (k) { if (k & 1n) r = add(r, p); p = dbl(p); k >>= 1n; } var z = inv(r[2], Q), z2 = mod(z * z, Q); return [mod(r[0] * z2, Q), mod(r[1] * z2 * z, Q)]; }
+function mul(k) { var r = [B0, B1, B0], p = G; while (k) { if (k & B1) r = add(r, p); p = dbl(p); k >>= B1; } var z = inv(r[2], Q), z2 = mod(z * z, Q); return [mod(r[0] * z2, Q), mod(r[1] * z2 * z, Q)]; }
 function rnd() { var s = ''; for (var i = 0; i < 4; i++) s += Utilities.getUuid(); return H(hex(sha(s))); }
 function sign(t) {
   var d = H(P().getProperty('d')), z = H(hex(sha(t))), k, r, s;
