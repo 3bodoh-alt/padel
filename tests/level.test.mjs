@@ -95,3 +95,11 @@ test('الطلب المشفر: يفتحه مفتاح المنظّم بس، وأ�
   assert.equal((await L.open(k.key, id, y)).a, n);
   assert.equal(await L.open(k.key, id, await L.seal(k.pub, id, { name: 'لاعب', a: n.slice(1), t: 5 })), null);
 });
+
+test('الخانة الخربانة بس تنحسب خربانة: طلب من نسخة أحدث أو أجوبته غير معروفة ما ينمسح', async () => {
+  const k = await L.boxNew(), other = await L.boxNew(), id = 'r0123456789abcdef', x = await L.seal(k.pub, id, { name: 'لاعب', a: club, t: 5 });
+  assert.equal(await L.junk(k.key, id, x), false);
+  assert.equal(await L.junk(k.key, id, await L.seal(k.pub, id, { name: 'لاعب', a: 'zz99', t: 5 })), false);
+  assert.equal(await L.junk(k.key, id, 'v2.abc.def.ghi'), false);
+  for (const bad of ['', 'junk', 'v1.a.b.c', 'x'.repeat(9999), 'v2.' + 'x'.repeat(9999), null, await L.seal(other.pub, id, { name: 'لاعب', a: club, t: 5 })]) assert.equal(await L.junk(k.key, id, bad), true);
+});
