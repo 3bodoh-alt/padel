@@ -266,6 +266,8 @@ function onboard(){return `<div class="sh"><span>أهلاً فيك</span></div>
   ${db?'':`<div class="sh"><span>عندك نسخة احتياطية؟</span></div><div class="grp"><label class="rw" style="cursor:pointer"><span class="lnk" style="display:flex;align-items:center">استرجاع نسخة</span><input type="file" id="restore" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`}`}
 function kindSync(){const T=isTourG(grp());if(T===(cfg.kind==='tour'))return;cfg.rounds=null;cfg.courts=null;
   if(T){cfg.kind='tour';cfg._pp=cfg.points;cfg._pb=cfg.booking;cfg.points=16;cfg.booking=120}else{cfg.kind='friendly';if(cfg._pp)cfg.points=cfg._pp;if(cfg._pb)cfg.booking=cfg._pb;cfg.tname=''}}
+/* يقرأ طريقة لعب الجماعة المحفوظة قبل أي عرض أو حفظ، وإلا فتح الإعدادات وسط جلسة يرجّعها أمريكانو */
+function fmtLoad(){if(groups.length&&cfg._fg!==gid){cfg._fg=gid;const f=grp().fmt;if(f)Object.assign(cfg,fmtOf(f))}}
 function fmtKeep(){if(cfg.kind!=='tour'&&groups.length){grp().fmt=fmtOf(cfg);saveGroups()}}
 const tilesHTML=()=>`<div class="chips ngrid">${roster.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${present.has(p.id)}">${esc(p.name)}</button>`).join('')}${addOpen?`<form class="addf" id="addf2"><input id="newn2" placeholder="اسم اللاعب" maxlength="30" aria-label="اسم اللاعب" enterkeyhint="done"><button>أضف</button></form>`:'<button class="chip nadd" id="addtile">+ إضافة</button>'}</div>`;
 function rTour(){
@@ -301,7 +303,7 @@ function rTour(){
 function rSetup(){
   [...present].forEach(id=>{if(!roster.find(p=>p.id===id))present.delete(id)});
   if(cfg.kind==='tour')return rTour();
-  if(cfg._fg!==gid){cfg._fg=gid;const f=grp().fmt;if(f)Object.assign(cfg,fmtOf(f))}
+  fmtLoad();
   const fixed=cfg.mode==='fixed',n=present.size,maxC=Math.max(1,Math.floor(n/4)),c=cfg.courts?Math.min(cfg.courts,maxC):maxC,T=Math.floor(n/2);
   const R=cfg.rounds||(cfg.fmt==='mex'&&!fixed?Math.max(1,Math.floor((cfg.booking-5)/matchMin(cfg))):cfg.count!=='pts'?Math.max(1,Math.floor((cfg.booking-5)/matchMin(cfg))):fixed?(T>=2?genFixed([...Array(T)].map((_,i)=>[i]),c,null).length:1):defaultRounds(Math.max(n,4),c));
   const pl=fixed?(()=>{const t=R*c*2;return{lo:Math.floor(t/Math.max(T,1)),hi:Math.ceil(t/Math.max(T,1)),eq:t%Math.max(T,1)===0}})():plays(Math.max(n,4),c,R);
@@ -1583,7 +1585,7 @@ $('#sheetbg').addEventListener('click',e=>{if(e.target.id!=='sheetbg')return;clo
 function pickSheet(k,i){const s=active();const [ri,mi]=k.split('_').map(Number);const m=s.schedule[ri].m[mi];const cur=(drafts[k]||s.scores[k]||[])[i];
   const f=fmtOf(s),max=Math.max(f.count==='pts'?s.points:f.count==='games'?f.games:7,cur||0);
   openSheet(`<h4>${team(s,m[i])}</h4><p>${f.count==='pts'?'كم نقطة جابوا؟ النتيجة الثانية تتعبى تلقائياً.':f.count==='games'?'كم شوط كسبوا؟':'كم شوط كسبوا؟ ثم اختر نتيجة الفريق الثاني.'}</p><div class="nums">${Array.from({length:max+1},(_,v)=>`<button data-num="${v}" data-k="${k}" data-i="${i}" aria-pressed="${cur===v}">${v}</button>`).join('')}</div>`)}
-function fmtSheet(){fmtOpen=true;
+function fmtSheet(){fmtLoad();fmtOpen=true;
   openSheet(`<h4>طريقة اللعب الحبي</h4><p>الأصل أمريكانو. اللي تختاره هنا يتحفظ لـ«${esc(grp().name)}» ويمشي على كل الجلسات الجاية.</p>
   <div class="sh" style="margin-top:6px"><span>الفرق</span></div><div class="grp"><div class="rw"><div class="seg two wide">${[['rot','متغيرة'],['fixed','ثابتة']].map(([k,l])=>`<button data-fm="${k}" aria-pressed="${cfg.mode===k}">${l}</button>`).join('')}</div></div>
   <div class="rw"><span class="gr sm">${cfg.mode==='fixed'?'نفس الزميل طول الجلسة، وكل فريق يلعب ضد الفرق الثانية.':'الزميل والخصوم يتغيرون كل جولة.'}</span></div></div>
